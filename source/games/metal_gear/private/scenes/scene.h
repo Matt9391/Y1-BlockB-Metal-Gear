@@ -36,19 +36,19 @@ public:
 
 
 	// Getters
-	scene_type get_scene_type() const { return m_scene_type; }
-	scene_type get_next_scene_type() const { return m_next_scene_type; }
+	scene_type get_scene_type() const;
+	scene_type get_next_scene_type() const;
 
-	bool get_invoke_next_scene() const { return m_invoke_next_scene; }
+	bool get_invoke_next_scene() const;
 
-	asset_cache& get_asset_cache() const { return m_asset_cache; }
-	const buz::font& get_font() const { return m_font; }
+	asset_cache& get_asset_cache() const;
+	const buz::font& get_font() const; 
 
 	// Setters
-	void set_scene_type(scene_type type) { m_scene_type = type; }
-	void set_next_scene_type(scene_type type) { if(m_next_scene_type == type) {return;} m_next_scene_type = type; }
+	void set_scene_type(scene_type type);
+	void set_next_scene_type(scene_type type);
 	
-	void set_invoke_next_scene(bool value) { m_invoke_next_scene = value; }
+	void set_invoke_next_scene(bool value);
 
 private:
 	scene_type m_scene_type;

@@ -28,19 +28,19 @@ public:
     character(const textured_model& textured_model, buz::vec3 pos, float turn_speed_deg_per_s, float walk_speed_m_per_s);
     ~character() = default;
 
-    //TODO: remove private behaviour from public access
+    //DONE: remove private behaviour from public access
+    
+	/// @brief run the character update based on the direction and the world
+	/// @param dt delta time seconds
+	/// @param dir direction of movment (normalized)
+	/// @param world store the boxes for collision
 	void on_update(float dt, const buz::vec3& dir, const collision_world& world);
 
-    void turn_toward(buz::vec3 intent, float dt);
-
-    void set_yaw(float yaw);
+    
     void set_pos(buz::vec3 new_pos);
     void set_size(buz::vec3 new_size);
-
-    void set_animation(const animations& animation);
-
-    void move(buz::vec3 displacement, const collision_world& world);
-
+    
+    
     buz::vec3 get_forward() const;
     float get_yaw() const;
     buz::vec3 get_pos() const;
@@ -48,11 +48,16 @@ public:
     buz::vec3 get_size() const;
     const buz::model& get_model() const;
     animator& get_animator();
-
+    
     void draw_3d(buz::world_renderer_3d& world_3d) const;
-
+    
 private:
-
+    void set_yaw(float yaw);
+    
+    void set_animation(const animations& animation);
+    void turn_toward(buz::vec3 intent, float dt);
+    void move(buz::vec3 displacement, const collision_world& world);
+    
     float m_yaw_degrees{0};
     float m_yaw_turn_speed_deg_per_s{1.f};
     float m_walk_speed_m_per_s;

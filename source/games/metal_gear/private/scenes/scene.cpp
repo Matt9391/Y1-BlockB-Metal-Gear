@@ -32,3 +32,19 @@ void scene::on_render_screen(buz::engine&, buz::screen_renderer& screen)
 	const buz::color text_color = { 1.0f, 1.0f, 1.0f, 0.8f };
 	screen.draw_text(get_font(), "base scene", { 16.0f, 16.0f }, 12.0f, text_color);
 }
+
+
+// Getters
+scene_type scene::get_scene_type() const { return m_scene_type; }
+scene_type scene::get_next_scene_type() const { return m_next_scene_type; }
+
+bool scene::get_invoke_next_scene() const { return m_invoke_next_scene; }
+
+asset_cache& scene::get_asset_cache() const { return m_asset_cache; }
+const buz::font& scene::get_font() const { return m_font; }
+
+// Setters
+void scene::set_scene_type(scene_type type) { m_scene_type = type; }
+void scene::set_next_scene_type(scene_type type) { if(m_next_scene_type == type) {return;} m_next_scene_type = type; }
+
+void scene::set_invoke_next_scene(bool value) { m_invoke_next_scene = value; }

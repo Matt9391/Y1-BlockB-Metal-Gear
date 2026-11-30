@@ -5,14 +5,27 @@ struct view_cone;
 
 namespace game_math
 {
-    /// @brief return a vector that points from start to end
+    /// @brief return a y-flattened vector that points from start to end
     /// @param from start
     /// @param to end
     /// @return to - from, with y=0 
     buz::vec3 flat_vector_to(const buz::vec3& from, const buz::vec3& to); 
 
+    /// @brief check if a point is inside a view cone
+    /// @param apex apex of the view cone, where it starts
+    /// @param forward which direction is the forward of the view cone starting from its `apex`
+    /// @param cone cone struct that holds `view_distance_m`, `cone_full_angle_deg` and `cosine_half_angle`
+    /// @param point point against the cone is checked
+    /// @return return wheter the point is in or out the cone
     bool is_point_in_cone(const buz::vec3& apex, const buz::vec3& forward, const view_cone& cone, const buz::vec3& point);
 
+    /// @brief remap a value from a min/max to another min/max
+    /// @param value value to map
+    /// @param in_min starting min
+    /// @param in_max starting max
+    /// @param out_min ending min
+    /// @param out_max ending max
+    /// @return flaot return mapped value
     float remap(float value,float in_min,float in_max,float out_min,float out_max);
 
     /// @brief return the distance from a to b after zeroing the y difference 

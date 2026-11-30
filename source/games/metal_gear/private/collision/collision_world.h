@@ -10,6 +10,10 @@ public:
 
     const std::vector<collider::box>& get_boxes() const;
 
+    /// @brief interface to resolve a box based on its movement in the wolrd
+    /// @param box 
+    /// @param displacement 
+    /// @return new centre of the box after collision resolution
     buz::vec3 resolve_move(const collider::box& box, buz::vec3 displacement) const;
 
 private:

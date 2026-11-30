@@ -18,7 +18,9 @@ public:
     ~guard_brain() = default;
 
     void on_update(float dt, const buz::vec3& guard_feet_pos, bool sees_snake);
-
+    /// @brief computes a normalized direction based on the guard position and the next point it's going towards to
+    /// @param guard_feet_pos position of the guard feet (passing the centre would work anyway since it gets flattened inside)
+    /// @return buz::vec3 normalized direction
     buz::vec3 compute_direction(const buz::vec3 guard_feet_pos) const;
 
     void advance_if_arrived(const buz::vec3 guard_feet_pos);
