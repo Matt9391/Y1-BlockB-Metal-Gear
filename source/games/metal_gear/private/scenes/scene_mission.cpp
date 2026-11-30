@@ -48,6 +48,11 @@ void scene_mission::on_update(buz::engine& engine, float delta_seconds)
 		g.brain.on_update(delta_seconds, g.body.get_pos(), snake_detected);
 		const buz::vec3 guard_direction = g.brain.compute_direction(g.body.get_pos());
 		g.body.on_update(delta_seconds, guard_direction, m_level.get_collision_world());
+
+		if(g.brain.get_state() == guard_state::spotted){
+			set_next_scene_type(scene_type::game_over);
+			set_invoke_next_scene(true);
+		}
 	}
 
 	m_camera.set_target(m_snake.get_character().get_pos());
