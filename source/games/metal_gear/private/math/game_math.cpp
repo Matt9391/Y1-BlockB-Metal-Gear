@@ -31,4 +31,16 @@ namespace game_math
     float remap(float value,float in_min,float in_max,float out_min,float out_max){
         return out_min + (value - in_min) / (in_max - in_min) * (out_max - out_min);
     }
+
+    
+    float distance(const buz::vec3& a, const buz::vec3& b){
+        buz::vec3 from_to = flat_vector_to(a,b);
+        
+        return buz::length(from_to);
+    }
+    // float distance_square(const buz::vec3& a, const buz::vec3& b){
+    //     buz::vec3 from_to = flat_vector_to(a,b);
+    //     return (from_to.x * from_to.x + from_to.y * from_to.y + from_to.z * from_to.z);
+    // }
+
 } 
