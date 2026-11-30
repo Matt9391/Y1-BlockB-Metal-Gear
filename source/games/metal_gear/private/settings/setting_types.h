@@ -1,6 +1,5 @@
 #pragma once
 
-#include <array>
 
 struct snake_settings{
     float walk_speed_m_per_s;
