@@ -46,7 +46,7 @@ public:
 
 	// Setters
 	void set_scene_type(scene_type type) { m_scene_type = type; }
-	void set_next_scene_type(scene_type type) { m_next_scene_type = type; }
+	void set_next_scene_type(scene_type type) { if(m_next_scene_type == type) {return;} m_next_scene_type = type; }
 	
 	void set_invoke_next_scene(bool value) { m_invoke_next_scene = value; }
 
