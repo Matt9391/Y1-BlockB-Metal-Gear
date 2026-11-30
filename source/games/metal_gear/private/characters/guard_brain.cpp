@@ -31,6 +31,7 @@ guard_brain::guard_brain(std::vector<buz::vec3> path, float arrival_radius, floa
 	, m_arrival_radius(arrival_radius)
 	, m_idle_time_s(idle_time_s)
 	, m_time_elapsed_s(0.f)
+	, m_is_snake_in_sight(false)
 {
 	if (m_path.size() < 2)
 	{
@@ -39,13 +40,18 @@ guard_brain::guard_brain(std::vector<buz::vec3> path, float arrival_radius, floa
 }
 
 void guard_brain::on_update(float dt, const buz::vec3& guard_feet_pos, bool sees_snake){
+	m_is_snake_in_sight = sees_snake;
+
 	switch (m_state)
 	{
 	case guard_state::idle:
 		look_around(dt);
+		if(m_is_snake_in_sight){
+			set_state(guard_state::spotted);
+		}
 		break;
 	case guard_state::patrol:
-		update_patrolling(guard_feet_pos, sees_snake);
+		update_patrolling(guard_feet_pos, m_is_snake_in_sight);
 		break;
 	case guard_state::spotted:
 		look_around(dt);
@@ -82,6 +88,10 @@ buz::vec3 guard_brain::compute_direction(const buz::vec3 guard_feet_pos) const
 
 guard_state guard_brain::get_state() const{
 	return m_state;
+}
+
+bool guard_brain::is_snake_in_sight() const {
+	return m_is_snake_in_sight;
 }
 
 

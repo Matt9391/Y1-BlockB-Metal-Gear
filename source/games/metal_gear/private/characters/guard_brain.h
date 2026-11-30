@@ -12,10 +12,6 @@ enum class guard_state{
     chase
 };
 
-namespace{
-    bool should_move(guard_state state);
-}
-
 class guard_brain{
 public:
     guard_brain(std::vector<buz::vec3> path, float arrival_radius, float idle_time_s);
@@ -27,7 +23,9 @@ public:
 
     void advance_if_arrived(const buz::vec3 guard_feet_pos);
 
-    guard_state get_state() const;
+    guard_state get_state() const;  
+
+    bool is_snake_in_sight() const;
 
 private:
     void update_patrolling(const buz::vec3& guard_feet_pos, bool sees_snake);
@@ -43,4 +41,5 @@ private:
     const float m_idle_time_s;
     float m_time_elapsed_s;
 
+    bool m_is_snake_in_sight;
 };  
