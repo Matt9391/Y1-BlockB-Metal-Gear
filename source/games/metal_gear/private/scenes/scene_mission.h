@@ -26,8 +26,8 @@ public:
 
 private:
 	camera m_camera;
-	snake m_snake;
 	level m_level;
+	snake m_snake;
 	std::vector<guard_unit> m_guard_units;
 
 	view_cone m_view_cone;

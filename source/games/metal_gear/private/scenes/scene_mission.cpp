@@ -13,8 +13,8 @@
 scene_mission::scene_mission(scene_type this_scene, scene_type next_scene, asset_cache& asset_cache_, game_settings& game_settings_)
 	: scene(this_scene, next_scene, asset_cache_)
 	, m_camera(25.f, { 0.f, 8.f, 10.f })
-	, m_snake(get_asset_cache().get_textured_model("sample_3d/models/soldier.glb"), game_settings_.get_snake())
-	, m_level(get_asset_cache().get_textured_model("models/dock_v10.glb"))
+	, m_level(get_asset_cache().get_textured_model("models/dock_v11.glb"))
+	, m_snake(get_asset_cache().get_textured_model("sample_3d/models/soldier.glb"), m_level.get_snake_spawn_pos(), game_settings_.get_snake())
 	, m_view_cone(game_settings_.get_cone().view_distance_m, game_settings_.get_cone().cone_full_angle_deg,  std::cos(buz::radians(game_settings_.get_cone().cone_full_angle_deg / 2.f)))
 {
 	// DONE: change guard number to some variable or settings
