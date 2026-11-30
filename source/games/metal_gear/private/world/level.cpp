@@ -11,6 +11,8 @@ namespace
 {
 	const std::string_view k_collision_node_name = "col_";
 	const std::string_view k_path_node_name = "path_";
+	const std::string_view k_snake_spawn_pos_name = "spawn_pos";
+	const std::string_view k_elevator_trigger_pos_name = "trigger_elevator";
 	const buz::vec3 k_path_point_size{0.1f, .1f, .1f};
 	const buz::color k_path_point_color = { 1.f, 0.0f, 0.0f, 1.0f };
 	const buz::color k_collider_color = { 0.2f, 1.0f, 0.2f, 1.0f };
@@ -21,6 +23,8 @@ level::level(const textured_model& map)
 	: m_map(map)
 	, m_collision_world(create_boxes(m_map.model))
 	, m_guard_paths(create_paths(m_map.model))
+	, m_snake_spawn_pos(get_node(k_snake_spawn_pos_name).local_transform.translation)
+	, m_elevator_trigger_pos(get_node(k_elevator_trigger_pos_name).local_transform.translation)
 {
 	for (const auto& node : m_map.model.nodes)
 	{
@@ -46,6 +50,9 @@ int level::get_guard_number() const{
 	return static_cast<int>(m_guard_paths.size());
 }
 
+const buz::vec3& level::get_snake_spawn_pos() const{
+	return m_snake_spawn_pos;
+}
 
 void level::draw_3d(buz::world_renderer_3d& world_3d) const
 {
@@ -154,3 +161,11 @@ std::vector<std::vector<buz::vec3>> level::create_paths(const buz::model& map_mo
 	return paths;
 }
 
+const buz::model_node& level::get_node(const std::string_view& name) const{
+	auto node = std::ranges::find(m_map.model.nodes, name, &buz::model_node::name);
+	if(node == m_map.model.nodes.end()){
+		buz::fatal_error("[level] you searched for a node name that was not found {}", name);
+	}
+
+	return *node;
+}
