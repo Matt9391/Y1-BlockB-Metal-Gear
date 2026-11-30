@@ -5,11 +5,12 @@
 #include "core/math.h"
 #include "core/assert.h"
 
+#include <algorithm>
+
 namespace
 {
 	const std::string_view k_collision_node_name = "col_";
 	const std::string_view k_path_node_name = "path_";
-	const int k_minimum_guards = 2;
 	const buz::vec3 k_path_point_size{0.1f, .1f, .1f};
 	const buz::color k_path_point_color = { 1.f, 0.0f, 0.0f, 1.0f };
 	const buz::color k_collider_color = { 0.2f, 1.0f, 0.2f, 1.0f };
@@ -33,6 +34,16 @@ level::level(const textured_model& map)
 
 const collision_world& level::get_collision_world() const{
 	return m_collision_world;
+}
+
+const std::vector<buz::vec3>& level::get_path(int guard_index) const{
+	assert(guard_index < m_guard_paths.size() && "[level] guard index is above paths size");
+
+	return m_guard_paths[guard_index];
+}
+
+int level::get_guard_number() const{
+	return static_cast<int>(m_guard_paths.size());
 }
 
 
@@ -75,11 +86,6 @@ void level::draw_3d(buz::world_renderer_3d& world_3d) const
 	}
 }
 
-const std::vector<buz::vec3>& level::get_path(int guard_index) const{
-	assert(guard_index < m_guard_paths.size() && "[level] guard index is above paths size");
-
-	return m_guard_paths[guard_index];
-}
 
 std::vector<collider::box> level::create_boxes(const buz::model& map_model)
 {	
@@ -101,8 +107,13 @@ std::vector<collider::box> level::create_boxes(const buz::model& map_model)
 
 std::vector<std::vector<buz::vec3>> level::create_paths(const buz::model& map_model){
 	std::vector<std::vector<buz::vec3>> paths;
+	
+	struct path_and_index{
+		buz::vec3 point;
+		int index;
+	};
 
-	paths.reserve(k_minimum_guards);
+	std::vector<std::vector<path_and_index>> temp_paths;
 
 	for (const auto& node : map_model.nodes)
 	{
@@ -118,13 +129,25 @@ std::vector<std::vector<buz::vec3>> level::create_paths(const buz::model& map_mo
 			if(path_point_str.size() > 2){
 				buz::fatal_error("something is wrong with the path_point of the guard index: {}. error caused by: {}", guard_index, path_point_str);
 			}
-			// int path_point  = std::stoi(path_point_str); 
+			int path_point_index  = std::stoi(path_point_str); 
 			
-			if(paths.size() <= guard_index){
-				paths.resize(guard_index + 1);
+			if(temp_paths.size() <= guard_index){
+				temp_paths.resize(guard_index + 1);
 			}
 
-			paths[guard_index].emplace_back(centre);
+			temp_paths[guard_index].emplace_back(path_and_index{centre, path_point_index});
+		}
+	}
+
+	for(size_t i = 0; i<temp_paths.size(); i++){
+		std::sort(temp_paths[i].begin(), temp_paths[i].end(), [](const path_and_index& a, const path_and_index& b){ return a.index < b.index; });
+	}
+
+	paths.resize(temp_paths.size());
+
+	for(size_t i = 0; i<temp_paths.size(); i++){
+		for(size_t j = 0; j<temp_paths[i].size(); j++){
+			paths[i].emplace_back(temp_paths[i][j].point);
 		}
 	}
 

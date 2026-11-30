@@ -20,7 +20,8 @@ class level{
     
     const collision_world& get_collision_world() const;
     const std::vector<buz::vec3>& get_path(int guard_index) const;
-    
+    int get_guard_number() const;
+
     void draw_3d(buz::world_renderer_3d& world_3d) const;
 private:
     std::vector<collider::box> create_boxes(const buz::model& map_model);
