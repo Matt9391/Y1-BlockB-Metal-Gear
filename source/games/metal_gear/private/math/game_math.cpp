@@ -22,7 +22,7 @@ namespace game_math
         if(length == 0.f)
             return true; //you're on the guard man
 
-        if(buz::dot(forward, apex_to_point) / length < cone.cosine_half_angle_rad)
+        if(buz::dot(forward, apex_to_point) / length < cone.cosine_half_angle)
             return false;
 
         return true;
