@@ -171,6 +171,7 @@ void character::draw_3d(buz::world_renderer_3d& world_3d) const
 		if (m_textured_model.model.nodes[i].shape == nullptr)
 		{
 			buz::log::info("[character] shape not found for {}", m_textured_model.model.nodes[i].name);											
+			continue;
 		}
 
 		if(m_textured_model.textures[i]){
