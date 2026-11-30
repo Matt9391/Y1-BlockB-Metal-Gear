@@ -15,7 +15,11 @@ namespace game_math
 
     float remap(float value,float in_min,float in_max,float out_min,float out_max);
 
-    float distance(const buz::vec3& a, const buz::vec3& b);
+    /// @brief return the distance from a to b after zeroing the y difference 
+    /// @param a buz::vec3
+    /// @param b buz::vec3
+    /// @return  float value of the distance
+    float flat_distance(const buz::vec3& a, const buz::vec3& b);
     // float distance_square(const buz::vec3& a, const buz::vec3& b);
 
 } // namespace game_math

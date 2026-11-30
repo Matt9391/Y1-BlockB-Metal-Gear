@@ -33,7 +33,7 @@ namespace game_math
     }
 
     
-    float distance(const buz::vec3& a, const buz::vec3& b){
+    float flat_distance(const buz::vec3& a, const buz::vec3& b){
         buz::vec3 from_to = flat_vector_to(a,b);
         
         return buz::length(from_to);
