@@ -25,5 +25,5 @@ void scene_game_over::on_render_world(buz::engine&, buz::world_renderer_3d& worl
 void scene_game_over::on_render_screen(buz::engine&, buz::screen_renderer& screen)
 {
 	const buz::color text_color = { 1.0f, 1.0f, 1.0f, 0.8f };
-	screen.draw_text(get_font(), "game complete scene", { 16.0f, 16.0f }, 12.0f, text_color);
+	screen.draw_text(get_font(), "game complete over", { 16.0f, 16.0f }, 12.0f, text_color);
 }
