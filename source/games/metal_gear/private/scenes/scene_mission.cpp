@@ -55,7 +55,7 @@ void scene_mission::on_update(buz::engine& engine, float delta_seconds)
 		}
 	}
 	
-	if(game_math::distance(m_snake.get_character().get_pos(), m_level.get_elevator_trigger_pos()) < m_snake.get_character().get_size().x / 2.f){
+	if(game_math::flat_distance(m_snake.get_character().get_pos(), m_level.get_elevator_trigger_pos()) < m_snake.get_character().get_size().x / 2.f){
 		set_next_scene_type(scene_type::game_complete);
 		set_invoke_next_scene(true);
 	}
