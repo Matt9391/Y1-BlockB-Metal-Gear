@@ -22,6 +22,7 @@ class level{
     const std::vector<buz::vec3>& get_path(int guard_index) const;
     int get_guard_number() const;
     const buz::vec3& get_snake_spawn_pos() const;
+    const buz::vec3& get_elevator_trigger_pos() const;
 
     void draw_3d(buz::world_renderer_3d& world_3d) const;
 private:

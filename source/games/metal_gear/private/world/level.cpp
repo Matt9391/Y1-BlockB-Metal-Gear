@@ -53,6 +53,9 @@ int level::get_guard_number() const{
 const buz::vec3& level::get_snake_spawn_pos() const{
 	return m_snake_spawn_pos;
 }
+const buz::vec3& level::get_elevator_trigger_pos() const {
+	return m_elevator_trigger_pos;
+}
 
 void level::draw_3d(buz::world_renderer_3d& world_3d) const
 {
