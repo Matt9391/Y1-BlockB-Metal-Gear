@@ -3,6 +3,9 @@
 #include "renderer_3d/debug_draw.h"
 #include "core/math.h"
 #include "core/assert.h"
+#include "core/log.h"
+
+
 
 #include "assets/textured_model.h"
 #include "collision/collision_world.h"
@@ -165,9 +168,15 @@ void character::draw_3d(buz::world_renderer_3d& world_3d) const
 			model_m4s.push_back(model_m4s[indx] * local_m4);
 		}
 
-		if (m_textured_model.model.nodes[i].shape != nullptr)
-		{																								//if nullptr undefined behaviour to ask
+		if (m_textured_model.model.nodes[i].shape == nullptr)
+		{
+			buz::log::info("[character] shape not found for {}", m_textured_model.model.nodes[i].name);											
+		}
+
+		if(m_textured_model.textures[i]){
 			world_3d.draw(*m_textured_model.model.nodes[i].shape, m_textured_model.model.nodes[i].look, *m_textured_model.textures[i], model_m4s[i]);
+		}else{
+			world_3d.draw(*m_textured_model.model.nodes[i].shape, m_textured_model.model.nodes[i].look, model_m4s[i]);
 		}
 	}
 
