@@ -14,3 +14,4 @@ dist/
 # Games packaged with the package script
 package/
 build-web/
+/leaks_log

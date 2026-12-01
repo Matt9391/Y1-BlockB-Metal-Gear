@@ -79,16 +79,6 @@ void character::set_yaw(float yaw)
 
 
 
-void character::set_pos(buz::vec3 new_pos)
-{
-	m_pos = new_pos;
-}
-
-void character::set_size(buz::vec3 new_size)
-{
-	m_size = new_size;
-}
-
 void character::set_animation(const animations& animation){
 	const std::string animation_name = m_animation_names[static_cast<std::size_t>(animation)];
 	const buz::keyframe_clip* clip = m_textured_model.model.find_clip(animation_name);
@@ -113,11 +103,6 @@ buz::vec3 character::get_forward() const
 	return { std::sin(buz::radians(m_yaw_degrees)), 0.f, std::cos(buz::radians(m_yaw_degrees)) };
 }
 
-float character::get_yaw() const
-{
-	return m_yaw_degrees;
-}
-
 buz::vec3 character::get_pos() const
 {
 	return m_pos;
@@ -131,15 +116,6 @@ buz::vec3 character::get_centre() const
 buz::vec3 character::get_size() const
 {
 	return m_size;
-}
-
-const buz::model& character::get_model() const
-{
-	return m_textured_model.model;
-}
-
-animator& character::get_animator(){
-	return m_animator;
 }
 
 

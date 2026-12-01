@@ -35,19 +35,11 @@ public:
 	/// @param dir direction of movment (normalized)
 	/// @param world store the boxes for collision
 	void on_update(float dt, const buz::vec3& dir, const collision_world& world);
-
-    
-    void set_pos(buz::vec3 new_pos);
-    void set_size(buz::vec3 new_size);
-    
     
     buz::vec3 get_forward() const;
-    float get_yaw() const;
     buz::vec3 get_pos() const;
     buz::vec3 get_centre() const;
     buz::vec3 get_size() const;
-    const buz::model& get_model() const;
-    animator& get_animator();
     
     void draw_3d(buz::world_renderer_3d& world_3d) const;
     

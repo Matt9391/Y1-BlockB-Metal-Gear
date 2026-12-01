@@ -1,5 +1,6 @@
 #include "metal_gear_game.h"
 #include "engine/engine.h"
+// #include <vld.h>
 
 //--------------------------------------------------------------
 // The entry point of the game. A regular main() (instead of the win32
@@ -12,7 +13,12 @@
 // (see engine/engine_settings.h); the values below are the ones used otherwise.
 //--------------------------------------------------------------
 int main(int argc, char** argv)
-{
+{	
+	// VLDSetReportOptions(
+    // VLD_OPT_REPORT_TO_FILE,
+    // L"C:\\temp\\memory_leaks.txt"
+	// );
+	
 	buz::engine engine(argc, argv, { .window_title = "BuzEngine - Metal Gear" });
 	
 	metal_gear_game game(engine);
