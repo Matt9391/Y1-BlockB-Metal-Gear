@@ -14,6 +14,7 @@ namespace game_math
         buz::vec3 apex_to_point = flat_vector_to(apex, point);
         
         //distance test
+        //TODO: store the dot product
         if(buz::dot(apex_to_point, apex_to_point) > (cone.view_distance_m * cone.view_distance_m))
             return false;
 

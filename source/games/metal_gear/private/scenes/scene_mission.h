@@ -30,5 +30,6 @@ private:
 	snake m_snake;
 	std::vector<guard_unit> m_guard_units;
 
+	//TODO: move outside the class
 	view_cone m_view_cone;
 };

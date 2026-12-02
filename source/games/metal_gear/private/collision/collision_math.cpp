@@ -30,7 +30,7 @@ namespace collision_math{
             return {centre + displacement};
         }
         
-        //TODO: replace 0,2 with axis::z, axis::z
+        //TODO: replace 0,2 with axis::x, axis::z
         centre = resolve_single_axis_over_boxes(0, centre, size, displacement,boxes); //new x moved centre
         centre = resolve_single_axis_over_boxes(2, centre, size, displacement,boxes); //new z moved centre
 
@@ -51,7 +51,7 @@ namespace collision_math{
             buz::vec3 centre_moved = centre;
             centre_moved[axis_index] += displacement[axis_index]; 
             buz::vec3 overlap = aabb_overlap(centre_moved, size, b.centre, b.size);
-            buz::vec3 b_half_size = b.size / 2.f;
+            // buz::vec3 b_half_size = b.size / 2.f;
             if(aabb_is_overlapping(overlap)){
                 
                 displacement[axis_index] = 0;

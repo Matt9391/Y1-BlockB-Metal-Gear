@@ -11,6 +11,7 @@ namespace player_control{
 
         float z_direction = static_cast<float>(w - s);
         float x_direction = static_cast<float>(d - a);
+        
         buz::vec3 dir = forward * z_direction + right * x_direction;
 
         if(buz::length(dir) != 0){

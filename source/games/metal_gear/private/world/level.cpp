@@ -74,7 +74,7 @@ namespace
 
 		for (size_t i = 0; i < temp_paths.size(); i++)
 		{
-			std::sort(temp_paths[i].begin(), temp_paths[i].end(), [](const path_and_index& a, const path_and_index& b) { return a.index < b.index; });
+			std::ranges::sort(temp_paths[i], [](const path_and_index& a, const path_and_index& b) { return a.index < b.index; });
 		}
 
 		paths.resize(temp_paths.size());

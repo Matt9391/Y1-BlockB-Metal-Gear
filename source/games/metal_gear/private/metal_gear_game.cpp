@@ -24,7 +24,7 @@ namespace
 	const buz::material k_buoy = { { 0.90f, 0.35f, 0.10f, 1.0f } };
 	const buz::material k_fatigues = { { 0.36f, 0.40f, 0.30f, 1.0f } };
 
-	// Unlit: a pickup glows the same color from every side
+	// *Unlit: a pickup glows the same color from every side
 	const buz::material k_pickup = { { 0.30f, 1.00f, 0.50f, 1.0f }, {}, buz::lighting::no };
 }
 
@@ -40,7 +40,7 @@ metal_gear_game::metal_gear_game(buz::engine& engine)
 //--------------------------------------------------------------
 void metal_gear_game::on_update(buz::engine& engine, float dt_s)
 {	
-	//let's hope it never runs below 30fps.
+	//* let's hope it never runs below 30fps.
 	dt_s = buz::clamp(dt_s, 0.f, 0.033f);
 	m_scene_handler.get_current_scene().on_update(engine, dt_s);
 	if (m_scene_handler.has_pending_scene())
