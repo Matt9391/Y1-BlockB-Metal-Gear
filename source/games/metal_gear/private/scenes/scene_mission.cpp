@@ -21,7 +21,7 @@ scene_mission::scene_mission(scene_type this_scene, scene_type next_scene, asset
 	for (int i = 0; i < m_level.get_guard_number(); i++)
 	{
 		m_guard_units.emplace_back(guard_brain(m_level.get_path(i), game_settings_.get_guard().arrival_radius, game_settings_.get_guard().idle_time_s),
-			character(get_asset_cache().get_textured_model("sample_3d/models/soldier.glb"),
+			character(get_asset_cache().get_textured_model("models/soldier.glb"),
 				m_level.get_path(i).at(0),
 				game_settings_.get_guard().turn_speed_deg_per_s,
 				game_settings_.get_guard().walk_speed_m_per_s));
