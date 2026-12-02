@@ -8,5 +8,5 @@
 
 struct textured_model{
 	buz::model model;
-	std::vector<std::shared_ptr<buz::texture>> textures;
+	std::vector<const buz::texture*> textures;
 };

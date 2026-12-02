@@ -24,11 +24,12 @@ public:
 
 	const textured_model& get_textured_model(const std::string& key);
 	const buz::font& get_font(const std::string& key);
-	const std::shared_ptr<buz::texture>& get_texture(const buz::texture_id& key);
-
-private:
+	const buz::texture& get_texture(const buz::texture_id& key);
 	
-	std::vector<std::shared_ptr<buz::texture>> get_model_textures(const buz::model& model);
+private:
+	const std::shared_ptr<buz::texture>& get_shared_texture(const buz::texture_id& key);
+	
+	std::vector<const buz::texture*> get_model_textures(const buz::model& model);
 	
 	
 	buz::engine& m_engine;

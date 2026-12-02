@@ -24,7 +24,7 @@ const textured_model& asset_cache::get_textured_model(const std::string& key)
     std::optional<buz::model> model = buz::load_model(m_engine, key);
     if (model.has_value())
 	{
-		std::vector<std::shared_ptr<buz::texture>> textures = get_model_textures(*model);
+		std::vector<const buz::texture*> textures = get_model_textures(*model);
 
 		textured_model t_textured_model = {std::move(*model), std::move(textures)};
 		m_cache_texture_model.emplace(key, std::move(t_textured_model));
@@ -50,7 +50,7 @@ const buz::font& asset_cache::get_font(const std::string& key)
 		return it->second;
 	}
 
-    m_cache_font[key].atlas = get_texture(buz::texture_id(key));
+    m_cache_font[key].atlas = get_shared_texture(buz::texture_id(key));
     buz::log::info("return new font from {}", key);
 
     return m_cache_font.at(key);
@@ -58,7 +58,39 @@ const buz::font& asset_cache::get_font(const std::string& key)
 }
 
 //DONE: shouldnt I return a reference here? 
-const std::shared_ptr<buz::texture>& asset_cache::get_texture(const buz::texture_id& key)
+const buz::texture& asset_cache::get_texture(const buz::texture_id& key)
+{
+
+    auto it = m_cache_texture.find(key);
+
+	if (it != m_cache_texture.end())
+	{
+		buz::log::info("return cached texture from {}", key.what());
+		return *it->second;
+	}
+
+    m_cache_texture[key] = buz::load_texture(m_engine, key);
+    buz::log::info("return new texture from {}", key.what());
+
+    return *m_cache_texture.at(key);
+
+}
+
+
+std::vector<const buz::texture*> asset_cache::get_model_textures(const buz::model& model){
+	std::vector<const buz::texture*> textures;
+	textures.reserve(model.nodes.size());
+
+	for (const auto& node : model.nodes){
+
+		textures.push_back(node.look.base_texture.has_image()
+        ? &get_texture(node.look.base_texture) : nullptr);
+	}
+
+	return textures;
+}
+
+const std::shared_ptr<buz::texture>& asset_cache::get_shared_texture(const buz::texture_id& key)
 {
 
     auto it = m_cache_texture.find(key);
@@ -74,19 +106,4 @@ const std::shared_ptr<buz::texture>& asset_cache::get_texture(const buz::texture
 
     return m_cache_texture.at(key);
 
-}
-
-
-std::vector<std::shared_ptr<buz::texture>> asset_cache::get_model_textures(const buz::model& model){
-	std::vector<std::shared_ptr<buz::texture>> textures;
-	textures.reserve(model.nodes.size());
-
-	for (const auto& node : model.nodes){
-
-		textures.push_back(node.look.base_texture.has_image()
-        ? get_texture(node.look.base_texture)
-        : nullptr);
-	}
-
-	return textures;
 }
