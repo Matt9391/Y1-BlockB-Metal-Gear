@@ -24,8 +24,16 @@ namespace
 			// DONE change "col_" with some k costant so you dont have 2 failure point in the code (here and draw)
 			if (node.name.starts_with(k_collision_node_name))
 			{
-				buz::vec3 centre = node.shape->get_bounds().center() + node.local_transform.translation;
-				buz::vec3 size = node.shape->get_bounds().size() * node.local_transform.scale;
+				buz::vec3 centre;
+				buz::vec3 size;
+				if(node.shape){
+
+					centre = node.shape->get_bounds().center() + node.local_transform.translation;
+					size = node.shape->get_bounds().size() * node.local_transform.scale;
+				}else{
+					centre = node.local_transform.translation;
+					size = 2.f * node.local_transform.scale;
+				}
 
 				boxes.emplace_back(collider::box{ centre, size });
 			}
