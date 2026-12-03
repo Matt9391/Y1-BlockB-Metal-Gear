@@ -5,8 +5,8 @@
 #include "settings/setting_types.h"
 #include "assets/textured_model.h"
 
-snake::snake(const textured_model& textured_model, const buz::vec3& spawn_pos,  const snake_settings& settings)
-	: m_character(textured_model, spawn_pos, settings.turn_speed_deg_per_s, settings.walk_speed_m_per_s)
+snake::snake(const textured_model& textured_model, const buz::vec3& spawn_pos,  const snake_settings& settings,  const float fall_speed_m_per_s)
+	: m_character(textured_model, spawn_pos, settings.turn_speed_deg_per_s, settings.walk_speed_m_per_s, fall_speed_m_per_s)
 {
 }
 

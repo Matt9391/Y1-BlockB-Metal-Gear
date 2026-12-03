@@ -17,3 +17,7 @@ struct cone_settings{
     float view_distance_m;
     float cone_full_angle_deg;
 };
+
+struct world_settings{
+    float fall_speed_m_per_s;
+};

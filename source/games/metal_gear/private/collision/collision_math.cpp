@@ -32,6 +32,7 @@ namespace collision_math{
         
         //TODO: replace 0,2 with axis::x, axis::z
         centre = resolve_single_axis_over_boxes(0, centre, size, displacement,boxes); //new x moved centre
+        centre = resolve_single_axis_over_boxes(1, centre, size, displacement,boxes); //new y moved centre
         centre = resolve_single_axis_over_boxes(2, centre, size, displacement,boxes); //new z moved centre
 
         return centre; //new centre 

@@ -25,7 +25,7 @@ class collision_world;
 class character{
 public:
 
-    character(const textured_model& textured_model, buz::vec3 pos, float turn_speed_deg_per_s, float walk_speed_m_per_s);
+    character(const textured_model& textured_model, buz::vec3 pos, float turn_speed_deg_per_s, float walk_speed_m_per_s, const float fall_speed_m_per_s);
     ~character() = default;
 
     //DONE: remove private behaviour from public access
@@ -53,6 +53,7 @@ private:
     float m_yaw_degrees{0};
     float m_yaw_turn_speed_deg_per_s{1.f};
     float m_walk_speed_m_per_s;
+    const float m_fall_speed_m_per_s;
     buz::vec3 m_pos;
     buz::vec3 m_size;
 

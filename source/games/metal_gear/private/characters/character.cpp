@@ -25,10 +25,11 @@ namespace
 	}
 }
 
-character::character(const textured_model& textured_model, buz::vec3 pos, float turn_speed_deg_per_s, float walk_speed_m_per_s)
+character::character(const textured_model& textured_model, buz::vec3 pos, float turn_speed_deg_per_s, float walk_speed_m_per_s, const float fall_speed_m_per_s)
 	: m_yaw_degrees{ 0 }
 	, m_yaw_turn_speed_deg_per_s{ turn_speed_deg_per_s }
 	, m_walk_speed_m_per_s(walk_speed_m_per_s)
+	, m_fall_speed_m_per_s(fall_speed_m_per_s)
 	, m_pos(pos)
 	, m_size(k_character_collider_size)
 	, m_textured_model(textured_model)
@@ -41,6 +42,7 @@ character::character(const textured_model& textured_model, buz::vec3 pos, float 
 void character::on_update(float dt, const buz::vec3& dir, const collision_world& world)
 {
 	buz::vec3 displacement = dir * dt * m_walk_speed_m_per_s;
+	displacement.y += -m_fall_speed_m_per_s * dt;
 
 	if(dir.x != 0 || dir.z != 0){
 		set_animation(animations::walk);
