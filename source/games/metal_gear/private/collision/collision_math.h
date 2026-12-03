@@ -33,7 +33,8 @@ namespace collision_math{
     buz::vec3 resolve_boxes(buz::vec3 centre, 
                             const buz::vec3 size, 
                             buz::vec3 displacement,  
-                            const std::vector<collider::box>& boxes);
+                            const std::vector<collider::box>& boxes,
+                            const float step_height_m);
     
     /// @brief resolve collision between one box(centre, size) its direction and solid boxes on one single axis
     /// @param axis_index [x,y,z] = [0,1,2]

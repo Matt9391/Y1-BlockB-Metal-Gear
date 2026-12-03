@@ -20,4 +20,5 @@ struct cone_settings{
 
 struct world_settings{
     float fall_speed_m_per_s;
+    float step_height_m;
 };

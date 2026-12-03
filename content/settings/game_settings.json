@@ -13,7 +13,8 @@
         "view_distance_m" : 3,
         "cone_full_angle_deg" : 60
     } ,
-    "world" : {
-        "fall_speed_m_per_s" : 10
+    "world" : { 
+        "fall_speed_m_per_s" : 10,
+        "step_height_m" : 0.5
     }
 }   

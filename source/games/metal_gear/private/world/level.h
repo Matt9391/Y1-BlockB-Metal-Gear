@@ -14,7 +14,7 @@ namespace buz{
 
 class level{
     public:
-    level(const textured_model& map);
+    level(const textured_model& map, const float step_height_m);
 
     level() = delete;
     level(const level& other) = delete;

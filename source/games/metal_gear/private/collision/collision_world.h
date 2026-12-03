@@ -6,7 +6,7 @@
 
 class collision_world{
 public:
-    collision_world(const std::vector<collider::box> boxes);
+    collision_world(const std::vector<collider::box> boxes, const float step_height_m);
 
     const std::vector<collider::box>& get_boxes() const;
 
@@ -18,5 +18,6 @@ public:
 
 private:
     const std::vector<collider::box> m_boxes;
+    const float m_step_height_m;
 
 };

@@ -99,9 +99,9 @@ namespace
 	}
 }
 
-level::level(const textured_model& map)
+level::level(const textured_model& map, const float step_height_m)
 	: m_map(map)
-	, m_collision_world(create_boxes(m_map.model))
+	, m_collision_world(create_boxes(m_map.model), step_height_m)
 	, m_guard_paths(create_paths(m_map.model))
 	, m_snake_spawn_pos(get_node(k_snake_spawn_pos_name).local_transform.translation)
 	, m_elevator_trigger_pos(get_node(k_elevator_trigger_pos_name).local_transform.translation)
