@@ -8,14 +8,20 @@
 class scene_handler {
     public:
     scene_handler(scene_type startup_scene, asset_cache& asset_cache_, game_settings& game_settings_);
+
     scene_handler() = delete;
+
     scene_handler(const scene_handler& other) = delete;
+	scene_handler(scene_handler&& other) = delete;
+
+	scene_handler& operator=(const scene_handler& other) = delete;
+	scene_handler& operator=(scene_handler&& other) = delete;
 
     ~scene_handler() = default;
 
     void switch_scene();
 
-    bool has_pending_scene();
+    bool has_pending_scene() const;
 
     scene& get_current_scene();
 

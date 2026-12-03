@@ -16,7 +16,7 @@ void scene_handler::switch_scene()
 	set_scene(m_current_scene->get_next_scene_type());
 }
 
-bool scene_handler::has_pending_scene()
+bool scene_handler::has_pending_scene() const
 {
 	return m_current_scene->get_invoke_next_scene();
 }

@@ -1,6 +1,7 @@
 #include "collision_world.h"
 #include "collision_math.h"
 
+								//passed by value because it needs to become the owner and not have a reference
 collision_world::collision_world(const std::vector<collider::box> boxes)
 	: m_boxes(boxes)
 {

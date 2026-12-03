@@ -17,16 +17,22 @@ class asset_cache
 
 public:
 	asset_cache(buz::engine& engine);
+	
+	asset_cache() = delete;
+	asset_cache(const asset_cache& other) = delete;
+	asset_cache(asset_cache&& other) = delete;
+
+	asset_cache& operator=(const asset_cache& other) = delete;
+	asset_cache& operator=(asset_cache&& other) = delete;
+
 	~asset_cache() = default;
-    
-    asset_cache(const asset_cache& other) = delete;
-
-
+	//Non-const functions since it uses lazy caching and edit the cache when asked for a new resource
 	const textured_model& get_textured_model(const std::string& key);
 	const buz::font& get_font(const std::string& key);
 	const buz::texture& get_texture(const buz::texture_id& key);
 	
 private:
+	//shared ownership but this is an expection used only in the font (I will change it when I update to v6 probably)
 	const std::shared_ptr<buz::texture>& get_shared_texture(const buz::texture_id& key);
 	
 	std::vector<const buz::texture*> get_model_textures(const buz::model& model);

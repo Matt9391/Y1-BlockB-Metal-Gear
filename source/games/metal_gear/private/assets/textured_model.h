@@ -1,7 +1,10 @@
 #pragma once
 
 #include "renderer_3d/model.h"
-#include "render_core/texture.h"
+
+namespace buz{
+	class texture;
+}
 
 #include <vector>
 #include <memory>

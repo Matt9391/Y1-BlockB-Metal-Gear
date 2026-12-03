@@ -15,16 +15,11 @@ public:
 
 	void play_animation(float dt_s);
 private:
-	/// @brief linear interpolation between 2 poses 
-	/// @param start_pose 
-	/// @param end_pose 
-	/// @param t value that represent how far into the interpolation
-	/// @return result pose after interpolation
-	std::vector<buz::node_transform> blend_pose(std::vector<buz::node_transform> start_pose, const std::vector<buz::node_transform>& end_pose, float t);
-	
 	void set_pose(const std::vector<buz::node_transform>& new_pose);
 
+	//raw since it only look and doesn't own
 	const buz::keyframe_clip* m_clip;
+	
 	std::vector<buz::node_transform> m_pose;
 	
 	int m_current_frame;

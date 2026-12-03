@@ -62,12 +62,12 @@ void character::turn_toward(buz::vec3 intent, float dt)
 		return;
 	}
 
-	float angle_pointing = buz::degrees(std::atan2(intent.x, intent.z));
-	float angle_diff = angle_pointing - m_yaw_degrees;
-	float wrapped = wrap_angle(angle_diff);
+	const float angle_pointing = buz::degrees(std::atan2(intent.x, intent.z));
+	const float angle_diff = angle_pointing - m_yaw_degrees;
+	const float wrapped = wrap_angle(angle_diff);
 
-	float max_step = m_yaw_turn_speed_deg_per_s * dt;
-	float incr = buz::clamp(wrapped, -max_step, max_step);
+	const float max_step = m_yaw_turn_speed_deg_per_s * dt;
+	const float incr = buz::clamp(wrapped, -max_step, max_step);
 
 	set_yaw(m_yaw_degrees + incr);
 }

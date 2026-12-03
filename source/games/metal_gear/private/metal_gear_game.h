@@ -1,20 +1,14 @@
 #pragma once
 
-#include "core/math.h"
 #include "game_framework/game_3d.h"
-#include "renderer_2d/font.h"
-#include "renderer_3d/material.h"
-#include "renderer_3d/world_renderer_3d.h"
 #include "scenes/scene_handler.h"
 #include "assets/asset_cache.h"
 #include "settings/game_settings.h"
 
-#include <memory>
-#include <vector>
-
 namespace buz
 {
 	class mesh;
+	class world_renderer_3d;
 }
 
 //--------------------------------------------------------------

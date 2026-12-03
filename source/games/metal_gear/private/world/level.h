@@ -15,7 +15,14 @@ namespace buz{
 class level{
     public:
     level(const textured_model& map);
+
+    level() = delete;
     level(const level& other) = delete;
+	level(level&& other) = delete;
+
+	level& operator=(const level& other) = delete;
+	level& operator=(level&& other) = delete;
+
     ~level() = default;
     
     const collision_world& get_collision_world() const;
