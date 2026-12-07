@@ -8,6 +8,7 @@ public:
 	camera(float fov, buz::vec3 base_offset);
 
     buz::mat4 get_view_matrix() const;
+    //TODO: cache window_size
     buz::mat4 get_projx_matrix(buz::vec2 window_size) const;
 
     buz::vec3 get_forward() const;

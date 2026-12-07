@@ -12,10 +12,10 @@
 
 scene_mission::scene_mission(scene_type this_scene, scene_type next_scene, asset_cache& asset_cache_, game_settings& game_settings_)
 	: scene(this_scene, next_scene, asset_cache_)
-	, m_camera(25.f, { 0.f, 8.f, 10.f }) //TODO: camera offset array in the JSON
+	, m_camera(25.f, { 0.f, 8.f, 10.f }) // TODO: camera offset array in the JSON
 	, m_level(get_asset_cache().get_textured_model("models/dock_v12.glb"), game_settings_.get_world().step_height_m)
-	, m_snake(get_asset_cache().get_textured_model("models/soldier.glb"), m_level.get_snake_spawn_pos(), game_settings_.get_snake(),game_settings_.get_world().fall_speed_m_per_s)
-	, m_view_cone(game_settings_.get_cone().view_distance_m, game_settings_.get_cone().cone_full_angle_deg,  std::cos(buz::radians(game_settings_.get_cone().cone_full_angle_deg / 2.f)))
+	, m_snake(get_asset_cache().get_textured_model("models/soldier.glb"), m_level.get_snake_spawn_pos(), game_settings_.get_snake(), game_settings_.get_world().fall_speed_m_per_s)
+	, m_view_cone(game_settings_.get_cone().view_distance_m, game_settings_.get_cone().cone_full_angle_deg, std::cos(buz::radians(game_settings_.get_cone().cone_full_angle_deg / 2.f)))
 {
 	// DONE: change guard number to some variable or settings
 	for (int i = 0; i < m_level.get_guard_number(); i++)
@@ -27,9 +27,7 @@ scene_mission::scene_mission(scene_type this_scene, scene_type next_scene, asset
 				m_level.get_path(i).at(0),
 				game_settings_.get_guard().turn_speed_deg_per_s,
 				game_settings_.get_guard().walk_speed_m_per_s,
-				game_settings_.get_world().fall_speed_m_per_s
-			)
-		);
+				game_settings_.get_world().fall_speed_m_per_s));
 	}
 }
 
@@ -45,7 +43,7 @@ void scene_mission::on_update(buz::engine& engine, float delta_seconds)
 
 	const buz::vec3 player_direction = player_control::compute_direction(input, m_camera.get_forward(), m_camera.get_right());
 	m_snake.on_update(delta_seconds, player_direction, m_level.get_collision_world());
-	
+
 	for (int i = 0; i < m_guard_units.size(); i++)
 	{
 		guard_unit& g = m_guard_units[i];
@@ -56,13 +54,15 @@ void scene_mission::on_update(buz::engine& engine, float delta_seconds)
 		const buz::vec3 guard_direction = g.brain.compute_direction(g.body.get_pos());
 		g.body.on_update(delta_seconds, guard_direction, m_level.get_collision_world());
 
-		if(g.brain.get_state() == guard_state::spotted){
+		if (g.brain.get_state() == guard_state::spotted)
+		{
 			set_next_scene_type(scene_type::game_over);
 			set_invoke_next_scene(true);
 		}
 	}
-	
-	if(game_math::flat_distance(m_snake.get_character().get_pos(), m_level.get_elevator_trigger_pos()) < m_snake.get_character().get_size().x / 2.f){
+
+	if (game_math::flat_distance(m_snake.get_character().get_pos(), m_level.get_elevator_trigger_pos()) < m_snake.get_character().get_size().x / 2.f)
+	{
 		set_next_scene_type(scene_type::game_complete);
 		set_invoke_next_scene(true);
 	}

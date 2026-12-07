@@ -14,7 +14,7 @@ namespace player_control{
         
         buz::vec3 dir = forward * z_direction + right * x_direction;
 
-        if(buz::length(dir) != 0){
+        if(buz::length(dir) != 0){ //TODO: remove the sqrt
             dir = buz::normalize(dir);
         }
 

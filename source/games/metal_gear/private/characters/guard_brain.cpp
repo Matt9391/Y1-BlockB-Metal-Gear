@@ -78,7 +78,7 @@ buz::vec3 guard_brain::compute_direction(const buz::vec3 guard_feet_pos) const
 	
 	const buz::vec3 dir = game_math::flat_vector_to(guard_feet_pos, m_path[m_next_point_index]);
 	
-	if (buz::length(dir) != 0)
+	if (buz::length(dir) != 0) //TODO: remove the square root 
 	{
 		return buz::normalize(dir);
 	}
