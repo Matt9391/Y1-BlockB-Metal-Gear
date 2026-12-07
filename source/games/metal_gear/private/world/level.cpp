@@ -114,6 +114,12 @@ level::level(const textured_model& map, const float step_height_m)
 		buz::mat4 local_m4 = move * turn * grow;
 		m_local_m4s.push_back(local_m4);
 	}
+
+	for(const std::vector<buz::vec3>& v : m_guard_paths){
+		for(const buz::vec3& p : v){
+			m_path_points.push_back(p);			
+		}
+	}
 }
 
 const collision_world& level::get_collision_world() const
@@ -126,6 +132,11 @@ const std::vector<buz::vec3>& level::get_path(int guard_index) const
 	assert(guard_index < m_guard_paths.size() && "[level] guard index is above paths size");
 
 	return m_guard_paths[guard_index];
+}
+
+
+const std::vector<buz::vec3>& level::get_paths_points() const{
+	return m_path_points;	
 }
 
 int level::get_guard_number() const

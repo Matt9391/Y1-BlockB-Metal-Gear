@@ -33,6 +33,6 @@ namespace game_math
     /// @param b buz::vec3
     /// @return  float value of the distance
     float flat_distance(const buz::vec3& a, const buz::vec3& b);
-    // float distance_square(const buz::vec3& a, const buz::vec3& b);
+    float flat_distance_square(const buz::vec3& a, const buz::vec3& b);
 
 } // namespace game_math

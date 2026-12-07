@@ -12,7 +12,7 @@
 
 scene_mission::scene_mission(scene_type this_scene, scene_type next_scene, asset_cache& asset_cache_, game_settings& game_settings_)
 	: scene(this_scene, next_scene, asset_cache_)
-	, m_camera(25.f, { 0.f, 8.f, 10.f }) // TODO: camera offset array in the JSON
+	, m_camera(40.f, { 0.f, 8.f, 10.f }) // TODO: camera offset array in the JSON
 	, m_level(get_asset_cache().get_textured_model("models/dock_v12.glb"), game_settings_.get_world().step_height_m)
 	, m_snake(get_asset_cache().get_textured_model("models/soldier.glb"), m_level.get_snake_spawn_pos(), game_settings_.get_snake(), game_settings_.get_world().fall_speed_m_per_s)
 	, m_view_cone(game_settings_.get_cone().view_distance_m, game_settings_.get_cone().cone_full_angle_deg, std::cos(buz::radians(game_settings_.get_cone().cone_full_angle_deg / 2.f)))
@@ -21,7 +21,7 @@ scene_mission::scene_mission(scene_type this_scene, scene_type next_scene, asset
 	for (int i = 0; i < m_level.get_guard_number(); i++)
 	{
 		m_guard_units.emplace_back(
-			guard_brain(m_level.get_path(i), game_settings_.get_guard().arrival_radius, game_settings_.get_guard().idle_time_s),
+			guard_brain(m_level.get_path(i), game_settings_.get_guard().arrival_radius, game_settings_.get_guard().idle_time_s, game_settings_.get_guard().stuck_time_s, game_settings_.get_guard().grace_time_s),
 			character(
 				get_asset_cache().get_textured_model("models/soldier.glb"),
 				m_level.get_path(i).at(0),
@@ -50,21 +50,18 @@ void scene_mission::on_update(buz::engine& engine, float delta_seconds)
 
 		bool snake_detected = game_math::is_point_in_cone(g.body.get_centre(), g.body.get_forward(), m_view_cone, m_snake.get_character().get_centre());
 		bool snake_in_sight = m_level.get_collision_world().vector_intersect_boxes(g.body.get_centre(), m_snake.get_character().get_centre());
-		if(!snake_in_sight){
-			buz::log::info("there is a wall between you two");
-		}else{
-			buz::log::error("there is NO wall between you two");
+
+		buz::vec3 hear_pos = g.body.get_pos();
+		if(input.was_key_pressed(buz::key::j)) {
+			hear_pos = m_snake.get_character().get_pos();
 		}
-		g.brain.on_update(delta_seconds, g.body.get_pos(), snake_detected && snake_in_sight);
+
+		perception p{.sees_snake = snake_detected && snake_in_sight, .snake_feet_pos = m_snake.get_character().get_pos(), .hear_snake = input.was_key_pressed(buz::key::j), .last_heard_snake_pos = hear_pos, .path_points = m_level.get_paths_points()};
+		g.brain.on_update(delta_seconds, g.body.get_pos(), p);
 
 		const buz::vec3 guard_direction = g.brain.compute_direction(g.body.get_pos());
 		g.body.on_update(delta_seconds, guard_direction, m_level.get_collision_world());
 
-		if (g.brain.get_state() == guard_state::spotted)
-		{
-			set_next_scene_type(scene_type::game_over);
-			set_invoke_next_scene(true);
-		}
 	}
 
 	if (game_math::flat_distance(m_snake.get_character().get_pos(), m_level.get_elevator_trigger_pos()) < m_snake.get_character().get_size().x / 2.f)
@@ -117,9 +114,9 @@ void scene_mission::on_render_screen(buz::engine& engine, buz::screen_renderer& 
 	for (int i = 0; i < m_guard_units.size(); i++)
 	{
 		guard_unit& g = m_guard_units[i];
-		if (g.brain.get_state() == guard_state::spotted)
+		if (g.brain.get_state() == guard_state::alert ||g.brain.get_state() == guard_state::evasion)
 		{
-			// TODO: move them to a function draw_spotted_mark
+			// TODO: move them to a function draw_alert_mark
 			buz::vec3 point = g.body.get_centre();
 			point.y += g.body.get_size().y / 1.5f;
 			buz::vec4 spot_mark = m_camera.get_projx_matrix(window_size) * m_camera.get_view_matrix() * buz::vec4{ point, 1.f };
@@ -132,8 +129,14 @@ void scene_mission::on_render_screen(buz::engine& engine, buz::screen_renderer& 
 
 			buz::vec2 text_pos{ game_math::remap(spot_mark.x, -1.f, 1.f, 0.f, window_size.x) - char_size / 2.f,
 				game_math::remap(spot_mark.y, -1.f, 1.f, window_size.y, 0.f) };
+			
+			if(g.brain.get_state() == guard_state::alert){
+				screen.draw_text(get_font(), "!", text_pos, char_size, { 1.f, 0.f, 0.f, 1.f });
+				
+			}else{
+				screen.draw_text(get_font(), "$", text_pos, char_size, { 1.f, 0.f, 0.f, 1.f });
 
-			screen.draw_text(get_font(), "!", text_pos, char_size, { 1.f, 0.f, 0.f, 1.f });
+			}
 		}
 	}
 }

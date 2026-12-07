@@ -39,9 +39,10 @@ namespace game_math
         
         return buz::length(from_to);
     }
-    // float distance_square(const buz::vec3& a, const buz::vec3& b){
-    //     buz::vec3 from_to = flat_vector_to(a,b);
-    //     return (from_to.x * from_to.x + from_to.y * from_to.y + from_to.z * from_to.z);
-    // }
+
+    float flat_distance_square(const buz::vec3& a, const buz::vec3& b){
+        buz::vec3 from_to = flat_vector_to(a,b);
+        return (from_to.x * from_to.x + from_to.z * from_to.z);
+    }
 
 } 

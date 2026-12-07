@@ -11,6 +11,8 @@ struct guard_settings{
     float turn_speed_deg_per_s;
     float arrival_radius;
     float idle_time_s;
+    float stuck_time_s;
+    float grace_time_s;
 };
 
 struct cone_settings{

@@ -27,6 +27,7 @@ class level{
     
     const collision_world& get_collision_world() const;
     const std::vector<buz::vec3>& get_path(int guard_index) const;
+    const std::vector<buz::vec3>& get_paths_points() const;
     int get_guard_number() const;
     const buz::vec3& get_snake_spawn_pos() const;
     const buz::vec3& get_elevator_trigger_pos() const;
@@ -43,6 +44,7 @@ private:
     collision_world m_collision_world;
     std::vector<buz::mat4> m_local_m4s;
 	std::vector<std::vector<buz::vec3>> m_guard_paths;
+	std::vector<buz::vec3> m_path_points;
 
     buz::vec3 m_snake_spawn_pos;
     buz::vec3 m_elevator_trigger_pos;

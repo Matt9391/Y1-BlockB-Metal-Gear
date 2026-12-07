@@ -3,17 +3,22 @@
 #include "core/assert.h"
 #include "core/log.h"
 
-namespace{
-    bool should_move(guard_state state){
+
+namespace
+{
+	bool should_move(guard_state state)
+	{
 		switch (state)
 		{
 		case guard_state::patrol:
-		case guard_state::chase:
+		case guard_state::alert:
+		case guard_state::suspicious:
+		case guard_state::evasion:
 			return true;
 		case guard_state::idle:
-		case guard_state::spotted:
+		case guard_state::knocked_out:
 			return false;
-			
+
 		default:
 			buz::log::error("[guard_brain] invalid state checked for movement");
 			break;
@@ -21,17 +26,52 @@ namespace{
 
 		return false;
 	}
+
+	std::array<buz::vec3, 2> get_two_closest_points(buz::vec3 pos, const std::vector<buz::vec3>& points)
+	{
+		std::array<buz::vec3, 2> closest_points;
+
+		float min_dist[2] = { 1e10f, 1e10f };
+
+		for (const buz::vec3& p : points)
+		{
+			float d = game_math::flat_distance_square(pos, p);
+
+			if (d < min_dist[0])
+			{
+				min_dist[1] = min_dist[0];
+				closest_points[1] = closest_points[0];
+
+				min_dist[0] = d;
+				closest_points[0] = p;
+			}
+			else if (d < min_dist[1])
+			{
+				min_dist[1] = d;
+				closest_points[1] = p;
+			}
+		}
+
+		return closest_points;
+	}
 }
 
-
-guard_brain::guard_brain(std::vector<buz::vec3> path, float arrival_radius, float idle_time_s)
+guard_brain::guard_brain(std::vector<buz::vec3> path, float arrival_radius, float idle_time_s, float stuck_time_s, float grace_time_s)
 	: m_state(guard_state::patrol)
 	, m_next_point_index(0)
 	, m_path(std::move(path))
 	, m_arrival_radius(arrival_radius)
 	, m_idle_time_s(idle_time_s)
 	, m_time_elapsed_s(0.f)
+	, m_stuck_time_s(stuck_time_s)
+	, m_stuck_time_elapsed_s(0.f)
+	, m_grace_time_s(grace_time_s)
+	, m_grace_time_elapsed_s(0.f)
 	, m_is_snake_in_sight(false)
+	, m_hear_snake(false)
+	, m_target({ 0.f })
+	, m_search_time_s(5.f) //TODO: put it in the settings
+	, m_search_time_elapsed_s(0.f)
 {
 	if (m_path.size() < 2)
 	{
@@ -39,35 +79,45 @@ guard_brain::guard_brain(std::vector<buz::vec3> path, float arrival_radius, floa
 	}
 }
 
-void guard_brain::on_update(float dt, const buz::vec3& guard_feet_pos, bool sees_snake){
-	m_is_snake_in_sight = sees_snake;
+void guard_brain::on_update(float dt, const buz::vec3& guard_feet_pos, const perception& perception_)
+{
+	guard_state last_state = m_state;
+	m_is_snake_in_sight = perception_.sees_snake;
+	m_hear_snake = perception_.hear_snake;
+	if (perception_.hear_snake)
+	{
+		m_target = perception_.last_heard_snake_pos;
+	}
 
 	switch (m_state)
 	{
 	case guard_state::idle:
 		look_around(dt);
-		if(m_is_snake_in_sight){
-			set_state(guard_state::spotted);
-		}
 		break;
 	case guard_state::patrol:
-		update_patrolling(guard_feet_pos, m_is_snake_in_sight);
+		update_patrolling(guard_feet_pos, dt);
 		break;
-	case guard_state::spotted:
-		look_around(dt);
+	case guard_state::suspicious:
+		look_for_snake(guard_feet_pos, dt);
 		break;
-	case guard_state::chase:	
-		/* code */
+	case guard_state::alert:
+		chase_snake(perception_.snake_feet_pos, dt);
 		break;
-	
+	case guard_state::evasion:
+		search_for_snake(guard_feet_pos,dt);
+		break;
+
 	default:
 		buz::log::error("guard state not recognized");
 		break;
 	}
+
+	if(m_state == guard_state::evasion && last_state != m_state){
+		m_search_points = get_two_closest_points(guard_feet_pos, perception_.path_points);
+		m_target = m_search_points[0];
+
+	}
 }
-
-
-
 
 buz::vec3 guard_brain::compute_direction(const buz::vec3 guard_feet_pos) const
 {
@@ -75,55 +125,145 @@ buz::vec3 guard_brain::compute_direction(const buz::vec3 guard_feet_pos) const
 	{
 		return { 0.f, 0.f, 0.f };
 	}
-	
-	const buz::vec3 dir = game_math::flat_vector_to(guard_feet_pos, m_path[m_next_point_index]);
-	
-	if (buz::length(dir) != 0) //TODO: remove the square root 
+
+	buz::vec3 dir = game_math::flat_vector_to(guard_feet_pos, m_target);
+
+	if (buz::length(dir) != 0) // TODO: remove the square root
 	{
 		return buz::normalize(dir);
 	}
-	
+
 	return { 0.f, 0.f, 0.f };
 }
 
-guard_state guard_brain::get_state() const{
+guard_state guard_brain::get_state() const
+{
 	return m_state;
 }
 
-bool guard_brain::is_snake_in_sight() const {
+bool guard_brain::is_snake_in_sight() const
+{
 	return m_is_snake_in_sight;
 }
 
-
-void guard_brain::advance_if_arrived(const buz::vec3 guard_feet_pos)
+void guard_brain::advance_if_arrived(const buz::vec3 guard_feet_pos, float dt)
 {
 	const buz::vec3 guard_to_point = game_math::flat_vector_to(guard_feet_pos, m_path[m_next_point_index]);
-	if (buz::length(guard_to_point) < m_arrival_radius)
-	{		
+	m_stuck_time_elapsed_s += dt;
+	if (m_stuck_time_elapsed_s > m_stuck_time_s)
+	{
+		m_next_point_index = (m_next_point_index + 1) % m_path.size();
+		m_stuck_time_elapsed_s = 0.f;
+	}
+	if (buz::length(guard_to_point) < m_arrival_radius) //TODO: remove the sqrt
+	{
 		m_next_point_index = (m_next_point_index + 1) % m_path.size();
 		set_state(guard_state::idle);
 	}
 }
 
-void guard_brain::update_patrolling(const buz::vec3& guard_feet_pos, bool sees_snake){
-	if(sees_snake){
-		set_state(guard_state::spotted);
+void guard_brain::update_patrolling(const buz::vec3& guard_feet_pos, float dt)
+{
+	if (m_is_snake_in_sight)
+	{
+		set_state(guard_state::alert);
 		return;
 	}
-	advance_if_arrived(guard_feet_pos);
+
+	if (m_hear_snake)
+	{
+		set_state(guard_state::suspicious);
+		return;
+	}
+
+	m_target = m_path[m_next_point_index];
+	advance_if_arrived(guard_feet_pos, dt);
 }
 
-void guard_brain::set_state(guard_state next){
+void guard_brain::set_state(guard_state next)
+{
 	m_state = next;
+	m_stuck_time_elapsed_s = 0.f;
+	m_grace_time_elapsed_s = 0.f;
 }
 
-void guard_brain::look_around(float dt){
+void guard_brain::look_around(float dt)
+{
+	if (m_is_snake_in_sight)
+	{
+		set_state(guard_state::alert);
+		return;
+	}
+
+	if (m_hear_snake)
+	{
+		set_state(guard_state::suspicious);
+		return;
+	}
+
 	m_time_elapsed_s += dt;
 	if (m_time_elapsed_s < m_idle_time_s)
 	{
 		return;
 	}
-	
+
 	m_time_elapsed_s = 0.f;
 	set_state(guard_state::patrol);
+}
+
+void guard_brain::look_for_snake(const buz::vec3 guard_feet_pos, float dt)
+{
+	if (m_is_snake_in_sight)
+	{
+		set_state(guard_state::alert);
+		return;
+	}
+
+	if (game_math::flat_distance(guard_feet_pos, m_target) < m_arrival_radius)
+	{
+		set_state(guard_state::patrol);
+		m_target = guard_feet_pos;
+		return;
+	}
+
+	m_stuck_time_elapsed_s += dt;
+	if (m_stuck_time_elapsed_s > m_stuck_time_s)
+	{
+		set_state(guard_state::patrol);
+	}
+}
+
+void guard_brain::chase_snake(const buz::vec3 snake_feet_pos, float dt)
+{
+	if (!m_is_snake_in_sight)
+	{
+		m_grace_time_elapsed_s += dt;
+		if (m_grace_time_elapsed_s > m_grace_time_s)
+		{
+			set_state(guard_state::evasion);
+		}
+	}
+	else
+	{
+		m_target = snake_feet_pos;
+	}
+}
+
+void guard_brain::search_for_snake(const buz::vec3 guard_feet_pos, float dt)
+{
+	if (m_is_snake_in_sight)
+	{
+		set_state(guard_state::alert);
+		return;
+	}
+
+	m_search_time_elapsed_s += dt;
+	if((game_math::flat_distance(guard_feet_pos, m_search_points[0]) < m_arrival_radius)){ //TODO: remove the sqrt)
+		m_target = m_search_points[1];
+	}
+
+	if(m_search_time_elapsed_s > m_search_time_s ||(game_math::flat_distance(guard_feet_pos, m_search_points[1]) < m_arrival_radius)){
+		set_state(guard_state::patrol);
+		m_search_time_elapsed_s = 0.f;
+	}
 }
