@@ -45,4 +45,7 @@ namespace collision_math{
     /// @return return the new centre modified only on the `axis_index`
     buz::vec3 resolve_single_axis_over_boxes(int axis_index, buz::vec3 centre, buz::vec3 size, buz::vec3 displacement, const std::vector<collider::box>& boxes);
 
+    
+    bool vector_intersect_box(buz::vec3 origin, buz::vec3 end, const collider::box& box);
+    
 }

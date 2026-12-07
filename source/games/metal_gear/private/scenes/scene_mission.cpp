@@ -49,7 +49,13 @@ void scene_mission::on_update(buz::engine& engine, float delta_seconds)
 		guard_unit& g = m_guard_units[i];
 
 		bool snake_detected = game_math::is_point_in_cone(g.body.get_centre(), g.body.get_forward(), m_view_cone, m_snake.get_character().get_centre());
-		g.brain.on_update(delta_seconds, g.body.get_pos(), snake_detected);
+		bool snake_in_sight = m_level.get_collision_world().vector_intersect_boxes(g.body.get_centre(), m_snake.get_character().get_centre());
+		if(!snake_in_sight){
+			buz::log::info("there is a wall between you two");
+		}else{
+			buz::log::error("there is NO wall between you two");
+		}
+		g.brain.on_update(delta_seconds, g.body.get_pos(), snake_detected && snake_in_sight);
 
 		const buz::vec3 guard_direction = g.brain.compute_direction(g.body.get_pos());
 		g.body.on_update(delta_seconds, guard_direction, m_level.get_collision_world());
@@ -96,6 +102,8 @@ void scene_mission::on_render_world(buz::engine& engine, buz::world_renderer_3d&
 			m_view_cone.view_distance_m,
 			buz::radians(m_view_cone.cone_full_angle_deg / 2.f),
 			cone_color);
+
+		buz::debug_draw::line(world_3d, g.body.get_centre(), m_snake.get_character().get_centre(), {1.f, 1.f, 0.f, 1.f});
 	}
 }
 

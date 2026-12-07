@@ -16,3 +16,11 @@ const std::vector<collider::box>& collision_world::get_boxes() const
 buz::vec3 collision_world::resolve_move(const collider::box& box, buz::vec3 displacement) const{
     return collision_math::resolve_boxes(box.centre, box.size, displacement, m_boxes, m_step_height_m);
 }
+
+bool collision_world::vector_intersect_boxes(buz::vec3 origin, buz::vec3 end) const{
+	for(const collider::box& b : m_boxes){
+		if(collision_math::vector_intersect_box(origin, end, b))
+			return false;
+	}
+	return true;
+}
