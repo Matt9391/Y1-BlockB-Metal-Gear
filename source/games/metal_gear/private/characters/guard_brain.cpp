@@ -185,6 +185,8 @@ void guard_brain::update_patrolling(const buz::vec3& guard_feet_pos, float dt)
 	const float d = game_math::flat_distance_square(guard_feet_pos, m_target);
 
 	if (d < 1.f) {
+		m_stuck_time_elapsed_s = 0.f;
+		
 		{
 			const buz::vec3 a = m_path[game_math::wrap_index(m_segment_index, m_points_number)];
 			const buz::vec3 b = m_path[game_math::wrap_index(m_segment_index + 1, m_points_number)];
