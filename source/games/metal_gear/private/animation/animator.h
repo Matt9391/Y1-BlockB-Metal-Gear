@@ -19,6 +19,7 @@ private:
 
 	//raw since it only look and doesn't own
 	const buz::keyframe_clip* m_clip;
+	const buz::keyframe_clip* m_previous_clip;
 	
 	std::vector<buz::node_transform> m_pose;
 	
@@ -26,4 +27,10 @@ private:
 
     float m_clip_duration;
 	float m_elapsed_time;
+
+	bool m_blend_animations;
+	float m_blend_time_s;
+	float m_blend_elapsed_s;
+	std::vector<buz::node_transform> m_blend_from_pose;
+	
 };

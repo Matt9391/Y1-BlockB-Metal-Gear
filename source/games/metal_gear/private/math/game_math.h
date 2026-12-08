@@ -41,6 +41,7 @@ namespace game_math
 
 
     buz::vec3 vec3_catmull_spline(const buz::vec3& p_0,const buz::vec3& p_1,const buz::vec3& p_2,const buz::vec3& p_3, float t);
+    buz::quat quat_catmull_spline(const buz::quat& p_0,const buz::quat& p_1,const buz::quat& p_2,const buz::quat& p_3, float t);
     float catmull_spline(const float& p_0,const float& p_1,const float& p_2,const float& p_3, float t);
 
     int wrap_index(int index, int max_value);
