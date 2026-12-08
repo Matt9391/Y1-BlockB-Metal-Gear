@@ -56,7 +56,7 @@ namespace
 	}
 }
 
-guard_brain::guard_brain(std::vector<buz::vec3> path, float arrival_radius, float idle_time_s, float stuck_time_s, float grace_time_s)
+guard_brain::guard_brain(std::vector<buz::vec3> path, float arrival_radius, float idle_time_s, float stuck_time_s, float grace_time_s, float carrot_speed_m_s)
 	: m_state(guard_state::patrol)
 	, m_next_point_index(0)
 	, m_path(std::move(path))
@@ -72,6 +72,11 @@ guard_brain::guard_brain(std::vector<buz::vec3> path, float arrival_radius, floa
 	, m_target({ 0.f })
 	, m_search_time_s(5.f) //TODO: put it in the settings
 	, m_search_time_elapsed_s(0.f)
+	, m_carrot_speed_m_s(carrot_speed_m_s)
+	, m_segment_index(0)
+	, m_points_number(int(m_path.size()))
+	, m_t(0.f)
+	, m_old_length(0.f)
 {
 	if (m_path.size() < 2)
 	{
@@ -107,13 +112,13 @@ void guard_brain::on_update(float dt, const buz::vec3& guard_feet_pos, const per
 		search_for_snake(guard_feet_pos,dt);
 		break;
 
-	default:
+	default:	
 		buz::log::error("guard state not recognized");
 		break;
 	}
 
 	if(m_state == guard_state::evasion && last_state != m_state){
-		m_search_points = get_two_closest_points(guard_feet_pos, perception_.path_points);
+		m_search_points = get_two_closest_points(perception_.snake_feet_pos, perception_.path_points);
 		m_target = m_search_points[0];
 
 	}
@@ -148,16 +153,16 @@ bool guard_brain::is_snake_in_sight() const
 
 void guard_brain::advance_if_arrived(const buz::vec3 guard_feet_pos, float dt)
 {
-	const buz::vec3 guard_to_point = game_math::flat_vector_to(guard_feet_pos, m_path[m_next_point_index]);
+	const buz::vec3 guard_to_point = game_math::flat_vector_to(guard_feet_pos, m_path[m_segment_index]);
 	m_stuck_time_elapsed_s += dt;
 	if (m_stuck_time_elapsed_s > m_stuck_time_s)
 	{
-		m_next_point_index = (m_next_point_index + 1) % m_path.size();
+		m_segment_index = (m_segment_index + 1) % m_path.size();
 		m_stuck_time_elapsed_s = 0.f;
 	}
 	if (buz::length(guard_to_point) < m_arrival_radius) //TODO: remove the sqrt
 	{
-		m_next_point_index = (m_next_point_index + 1) % m_path.size();
+		m_segment_index = (m_segment_index + 1) % m_path.size();
 		set_state(guard_state::idle);
 	}
 }
@@ -176,8 +181,48 @@ void guard_brain::update_patrolling(const buz::vec3& guard_feet_pos, float dt)
 		return;
 	}
 
-	m_target = m_path[m_next_point_index];
-	advance_if_arrived(guard_feet_pos, dt);
+	
+	const float d = game_math::flat_distance_square(guard_feet_pos, m_target);
+
+	if (d < 1.f) {
+		{
+			const buz::vec3 a = m_path[game_math::wrap_index(m_segment_index, m_points_number)];
+			const buz::vec3 b = m_path[game_math::wrap_index(m_segment_index + 1, m_points_number)];
+			m_old_length = game_math::flat_distance(a, b);
+		}
+
+		m_t += m_carrot_speed_m_s * dt / m_old_length;
+
+		if (m_t >= 1.f) {
+			const float overshoot_m = (m_t - 1.f) * m_old_length;
+
+			m_segment_index = (m_segment_index + 1) % m_points_number;
+
+			// Length of the next segment.
+			const buz::vec3 a = m_path[game_math::wrap_index(m_segment_index,     m_points_number)];
+			const buz::vec3 b = m_path[game_math::wrap_index(m_segment_index + 1, m_points_number)];
+			m_old_length = game_math::flat_distance(a, b);
+
+			// Carry the overshoot over, normalised by the new length.
+			m_t = overshoot_m / m_old_length;
+			set_state(guard_state::idle);
+		}
+	}else{
+		m_stuck_time_elapsed_s += dt;
+		if(m_stuck_time_elapsed_s > m_stuck_time_s){
+			m_stuck_time_elapsed_s = 0.f;
+		
+			m_segment_index = (m_segment_index + 1) % m_points_number;
+			m_t = 0.f;
+		}
+	}
+
+	const buz::vec3 previous_point = m_path[game_math::wrap_index(m_segment_index - 1, m_points_number)];
+	const buz::vec3 current_point = m_path[game_math::wrap_index(m_segment_index, m_points_number)];
+	const buz::vec3 next_point = m_path[game_math::wrap_index(m_segment_index + 1, m_points_number)];
+	const buz::vec3 next_next_point = m_path[game_math::wrap_index(m_segment_index + 2, m_points_number)];
+
+	m_target = game_math::vec3_catmull_spline(previous_point, current_point, next_point, next_next_point, m_t);
 }
 
 void guard_brain::set_state(guard_state next)
@@ -255,7 +300,7 @@ void guard_brain::search_for_snake(const buz::vec3 guard_feet_pos, float dt)
 	{
 		set_state(guard_state::alert);
 		return;
-	}
+	}	
 
 	m_search_time_elapsed_s += dt;
 	if((game_math::flat_distance(guard_feet_pos, m_search_points[0]) < m_arrival_radius)){ //TODO: remove the sqrt)

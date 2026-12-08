@@ -12,7 +12,7 @@
 
 scene_mission::scene_mission(scene_type this_scene, scene_type next_scene, asset_cache& asset_cache_, game_settings& game_settings_)
 	: scene(this_scene, next_scene, asset_cache_)
-	, m_camera(40.f, { 0.f, 8.f, 10.f }) // TODO: camera offset array in the JSON
+	, m_camera(20.f, { 0.f, 8.f, 10.f }) // TODO: camera offset array in the JSON
 	, m_level(get_asset_cache().get_textured_model("models/dock_v12.glb"), game_settings_.get_world().step_height_m)
 	, m_snake(get_asset_cache().get_textured_model("models/soldier.glb"), m_level.get_snake_spawn_pos(), game_settings_.get_snake(), game_settings_.get_world().fall_speed_m_per_s)
 	, m_view_cone(game_settings_.get_cone().view_distance_m, game_settings_.get_cone().cone_full_angle_deg, std::cos(buz::radians(game_settings_.get_cone().cone_full_angle_deg / 2.f)))
@@ -21,7 +21,7 @@ scene_mission::scene_mission(scene_type this_scene, scene_type next_scene, asset
 	for (int i = 0; i < m_level.get_guard_number(); i++)
 	{
 		m_guard_units.emplace_back(
-			guard_brain(m_level.get_path(i), game_settings_.get_guard().arrival_radius, game_settings_.get_guard().idle_time_s, game_settings_.get_guard().stuck_time_s, game_settings_.get_guard().grace_time_s),
+			guard_brain(m_level.get_path(i), game_settings_.get_guard().arrival_radius, game_settings_.get_guard().idle_time_s, game_settings_.get_guard().stuck_time_s, game_settings_.get_guard().grace_time_s, game_settings_.get_guard().walk_speed_m_per_s * 1.5f),
 			character(
 				get_asset_cache().get_textured_model("models/soldier.glb"),
 				m_level.get_path(i).at(0),
@@ -101,6 +101,29 @@ void scene_mission::on_render_world(buz::engine& engine, buz::world_renderer_3d&
 			cone_color);
 
 		buz::debug_draw::line(world_3d, g.body.get_centre(), m_snake.get_character().get_centre(), {1.f, 1.f, 0.f, 1.f});
+		
+		const std::vector<buz::vec3>& path = m_level.get_path(i);
+
+		int points = int(path.size());
+		for(int j = 0; j <= points; j++){
+
+			const buz::vec3 previous_point = path[game_math::wrap_index(j - 1, points)];
+			const buz::vec3 current_point = path[game_math::wrap_index(j, points)];
+			const buz::vec3 next_point = path[game_math::wrap_index(j + 1, points)];
+			const buz::vec3 next_next_point = path[game_math::wrap_index(j + 2, points)];
+			
+			
+			buz::vec3 last_res = current_point;
+			for(int f = 0; f < 20; f++){
+				float t = game_math::remap(float(f),0.f,20.f, 0.f, 1.f);
+				buz::vec3 res = game_math::vec3_catmull_spline(previous_point, current_point, next_point, next_next_point, t);
+				
+				buz::debug_draw::line(world_3d,last_res, res, {1.f, 0.f, 0.f, 1.f});
+
+				last_res = res;
+			}
+		}
+
 	}
 }
 

@@ -26,7 +26,7 @@ struct perception{
 
 class guard_brain{
 public:
-    guard_brain(std::vector<buz::vec3> path, float arrival_radius, float idle_time_s, float suspicious_time_s, float grace_time_s);
+    guard_brain(std::vector<buz::vec3> path, float arrival_radius, float idle_time_s, float suspicious_time_s, float grace_time_s, float carrot_speed_m_s);
     ~guard_brain() = default;
 
     void on_update(float dt, const buz::vec3& guard_feet_pos, const perception& perception_);
@@ -70,4 +70,11 @@ private:
     std::array<buz::vec3, 2> m_search_points;
     const float m_search_time_s;
     float m_search_time_elapsed_s;
+
+    float m_carrot_speed_m_s;
+    int m_segment_index;
+    int m_points_number;
+    float m_t;
+
+    float m_old_length;
 };  
