@@ -14,10 +14,13 @@ public:
     const guard_settings& get_guard() const;
     const cone_settings& get_cone() const;
     const world_settings& get_world() const;
+    const camera_settings& get_camera() const;
+
 
 private:
     snake_settings m_snake_settings;
     guard_settings m_guard_settings;
     cone_settings m_cone_settings;
     world_settings m_world_settings;
+    camera_settings m_camera_settings;
 };

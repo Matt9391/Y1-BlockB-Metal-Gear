@@ -10,9 +10,58 @@
 #include "settings/game_settings.h"
 #include "math/game_math.h"
 
+namespace
+{
+	void update_camera_controls(camera& cam, const buz::input& input, float delta_seconds)
+	{
+		const float orbit_speed = buz::radians(90.f) * delta_seconds;
+		const float fov_speed = 20.f * delta_seconds;
+		const float offset_speed = 2.f * delta_seconds;
+
+		float yaw = 0.f;
+		float pitch = 0.f;
+		if (input.is_key_down(buz::key::left)) { yaw -= orbit_speed; }
+		if (input.is_key_down(buz::key::right)) { yaw += orbit_speed; }
+		if (input.is_key_down(buz::key::up)) { pitch += orbit_speed; }
+		if (input.is_key_down(buz::key::down)) { pitch -= orbit_speed; }
+		if (yaw != 0.f || pitch != 0.f) { cam.orbit(yaw, pitch); }
+
+		if (input.is_key_down(buz::key::u)) { cam.add_fov(fov_speed); }
+		if (input.is_key_down(buz::key::i)) { cam.add_fov(-fov_speed); }
+
+		const bool target_mode = input.is_key_down(buz::key::y);
+		if (input.was_key_pressed(buz::key::r)) { cam.reset_target_offset(); }
+
+		buz::vec3 delta{ 0.f, 0.f, 0.f };
+		if (input.is_key_down(buz::key::o)) { delta.x += offset_speed; }
+		if (input.is_key_down(buz::key::p)) { delta.x -= offset_speed; }
+		if (input.is_key_down(buz::key::k)) { delta.y += offset_speed; }
+		if (input.is_key_down(buz::key::l)) { delta.y -= offset_speed; }
+		if (input.is_key_down(buz::key::n)) { delta.z += offset_speed; }
+		if (input.is_key_down(buz::key::m)) { delta.z -= offset_speed; }
+
+		if (target_mode) { cam.add_target_offset(delta); }
+		else { cam.add_offset(delta); }
+
+		if (input.was_key_pressed(buz::key::h))
+		{
+			const buz::vec3& offset = cam.get_offset();
+			const buz::vec3& target_offset = cam.get_target_offset();
+			buz::log::info("camera fov: {} offset: {}, {}, {} target offset: {}, {}, {}", cam.get_fov(), offset.x, offset.y, offset.z, target_offset.x, target_offset.y, target_offset.z);
+			buz::log::info("{{ \"fov\": {:.2f}, \"offset\": [{:.2f}, {:.2f}, {:.2f}], \"target_offset\": [{:.2f}, {:.2f}, {:.2f}] }}", cam.get_fov(), offset.x, offset.y, offset.z, target_offset.x, target_offset.y, target_offset.z);
+		}
+	}
+
+	buz::vec3 to_vec3(const std::array<float, 3> arr){
+		return {arr[0], arr[1], arr[2]};
+	}
+}
+
+
+//TODO: review changes since I vibe-coded this, they are not hard but boring to do, review and improve/remove.
 scene_mission::scene_mission(scene_type this_scene, scene_type next_scene, asset_cache& asset_cache_, game_settings& game_settings_)
 	: scene(this_scene, next_scene, asset_cache_)
-	, m_camera(20.f, { 0.f, 8.f, 10.f }) // TODO: camera offset array in the JSON
+	, m_camera(game_settings_.get_camera().sets[2].fov, to_vec3(game_settings_.get_camera().sets[2].offset), to_vec3(game_settings_.get_camera().sets[2].target_offset)) // TODO: camera offset array in the JSON
 	, m_level(get_asset_cache().get_textured_model("models/dock_v14.glb"), game_settings_.get_world().step_height_m)
 	, m_snake(get_asset_cache().get_textured_model("models/soldier.glb"), m_level.get_snake_spawn_pos(), game_settings_.get_snake(), game_settings_.get_world().fall_speed_m_per_s)
 	, m_view_cone(game_settings_.get_cone().view_distance_m, game_settings_.get_cone().cone_full_angle_deg, std::cos(buz::radians(game_settings_.get_cone().cone_full_angle_deg / 2.f)))
@@ -22,7 +71,7 @@ scene_mission::scene_mission(scene_type this_scene, scene_type next_scene, asset
 	, m_elevator_arrived(false)
 {
 	// DONE: change guard number to some variable or settings
-	for (int i = 0; i < m_level.get_guard_number(); i++)
+	for (int i = 0; i < 0; i++)
 	{
 		m_guard_units.emplace_back(
 			guard_brain(m_level.get_path(i), game_settings_.get_guard().arrival_radius, game_settings_.get_guard().idle_time_s, game_settings_.get_guard().stuck_time_s, game_settings_.get_guard().grace_time_s, game_settings_.get_guard().walk_speed_m_per_s * 1.5f),
@@ -38,6 +87,9 @@ scene_mission::scene_mission(scene_type this_scene, scene_type next_scene, asset
 void scene_mission::on_update(buz::engine& engine, float delta_seconds)
 {
 	const buz::input& input = engine.get_input();
+
+	update_camera_controls(m_camera, input, delta_seconds);
+	
 	if (input.was_key_pressed(buz::key::space)) { set_invoke_next_scene(true); }
 	if (input.was_key_pressed(buz::key::b))
 	{

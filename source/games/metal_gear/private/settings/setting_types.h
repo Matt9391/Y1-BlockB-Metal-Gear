@@ -1,5 +1,7 @@
 #pragma once
 
+#include <array>
+#include <vector>
 
 struct snake_settings{
     float walk_speed_m_per_s;
@@ -24,3 +26,15 @@ struct world_settings{
     float fall_speed_m_per_s;
     float step_height_m;
 };
+
+
+struct camera_data{
+    float fov;
+    std::array<float,3> offset;
+    std::array<float,3> target_offset;
+};
+
+struct camera_settings{
+    std::vector<camera_data> sets;
+};
+
