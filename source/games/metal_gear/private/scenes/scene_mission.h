@@ -32,4 +32,11 @@ private:
 
 	//TODO: move outside the class
 	view_cone m_view_cone;
+	
+
+	float m_elevator_call_time_elasped_s;
+	const float m_elevator_call_time_s;
+	bool m_elevator_called;
+	bool m_elevator_arrived;
+
 };

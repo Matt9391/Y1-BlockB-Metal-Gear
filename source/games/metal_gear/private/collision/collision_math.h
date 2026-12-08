@@ -9,15 +9,12 @@ namespace collision_math{
     extern bool collision_disabled; //to remove
 
     /// @brief computes the AABB overlap on 2 boxes
-    /// @param a_pos 
+    /// @param a_centre 
     /// @param a_size 
-    /// @param b_pos 
+    /// @param b_centre 
     /// @param b_size 
     /// @return a vec3 of the overlap on each axis 
-    buz::vec3 aabb_overlap(buz::vec3 a_pos, 
-                           buz::vec3 a_size, 
-                           buz::vec3 b_pos, 
-                           buz::vec3 b_size);
+    buz::vec3 aabb_overlap(buz::vec3 a_centre, buz::vec3 a_size, buz::vec3 b_centre, buz::vec3 b_size);
     
     /// @brief check if the aabb_overlap return overlapping values or not
     /// @param overlap result of the aabb_overlap function

@@ -30,7 +30,8 @@ class level{
     const std::vector<buz::vec3>& get_paths_points() const;
     int get_guard_number() const;
     const buz::vec3& get_snake_spawn_pos() const;
-    const buz::vec3& get_elevator_trigger_pos() const;
+    const collider::box& get_elevator_trigger_box() const;
+    const collider::box& get_elevator_floor_box() const;
 
     void draw_3d(buz::world_renderer_3d& world_3d) const;
 private:
@@ -47,6 +48,7 @@ private:
 	std::vector<buz::vec3> m_path_points;
 
     buz::vec3 m_snake_spawn_pos;
-    buz::vec3 m_elevator_trigger_pos;
+    collider::box m_elevator_trigger_box;
+    collider::box m_elevator_floor_box;
 
 };
