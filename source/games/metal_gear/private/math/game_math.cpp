@@ -45,4 +45,29 @@ namespace game_math
         return (from_to.x * from_to.x + from_to.z * from_to.z);
     }
 
+    buz::vec3 vec3_catmull_spline(const buz::vec3& p_0,const buz::vec3& p_1,const buz::vec3& p_2,const buz::vec3& p_3, float t){
+        buz::vec3 blended_vec;
+        blended_vec.x = catmull_spline(p_0.x, p_1.x, p_2.x, p_3.x, t);
+        blended_vec.y = catmull_spline(p_0.y, p_1.y, p_2.y, p_3.y, t);
+        blended_vec.z = catmull_spline(p_0.z, p_1.z, p_2.z, p_3.z, t);
+        return blended_vec;
+    }
+
+    float catmull_spline(const float& p_0,const float& p_1,const float& p_2,const float& p_3, float t){
+        //cat-mull rom formula from wikipedia
+        /// https://en.wikipedia.org/wiki/Catmull–Rom_spline
+        float result = 0.5f * (2 * p_1 + (-p_0 + p_2) * t + (2 * p_0 - 5 * p_1 + 4 * p_2 - p_3) * (t * t) + (-p_0 + 3 * p_1 - 3 * p_2 + p_3) * (t * t * t));
+        return result;
+    }
+
+    int wrap_index(int index, int max_value){
+        if(index >= 0){
+            return index % max_value;
+        }
+        //index < 0
+        index = max_value - (-index);
+
+        return index % max_value;
+
+    }
 } 

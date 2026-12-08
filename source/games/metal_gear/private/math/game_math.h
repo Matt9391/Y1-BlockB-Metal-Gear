@@ -33,6 +33,15 @@ namespace game_math
     /// @param b buz::vec3
     /// @return  float value of the distance
     float flat_distance(const buz::vec3& a, const buz::vec3& b);
+    /// @brief return the distance squared from a to b after zeroing the y difference 
+    /// @param a buz::vec3
+    /// @param b buz::vec3
+    /// @return  float value of the distance square
     float flat_distance_square(const buz::vec3& a, const buz::vec3& b);
 
+
+    buz::vec3 vec3_catmull_spline(const buz::vec3& p_0,const buz::vec3& p_1,const buz::vec3& p_2,const buz::vec3& p_3, float t);
+    float catmull_spline(const float& p_0,const float& p_1,const float& p_2,const float& p_3, float t);
+
+    int wrap_index(int index, int max_value);
 } // namespace game_math
