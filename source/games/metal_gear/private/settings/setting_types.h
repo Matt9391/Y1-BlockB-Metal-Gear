@@ -1,6 +1,5 @@
 #pragma once
-
-#include <array>
+#include "camera/camera_data.h"
 #include <vector>
 
 struct snake_settings{
@@ -28,13 +27,11 @@ struct world_settings{
 };
 
 
-struct camera_data{
-    float fov;
-    std::array<float,3> offset;
-    std::array<float,3> target_offset;
-};
 
-struct camera_settings{
-    std::vector<camera_data> sets;
+
+struct camera_settings {
+    float transition_time_s;
+    std::vector<camera_data> zone_set;
+    std::vector<camera_data> lean_set;
 };
 

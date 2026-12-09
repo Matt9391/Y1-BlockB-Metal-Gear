@@ -14,6 +14,7 @@ namespace
 	const std::string_view k_snake_spawn_pos_name = "spawn_pos";
 	const std::string_view k_elevator_trigger_pos_name = "trigger_elevator";
 	const std::string_view k_elevator_floor_pos_name = "elevator_floor";
+	const std::string_view k_camera_zone_name = "camera_zone";
 	const buz::vec3 k_path_point_size{ 0.1f, .1f, .1f };
 	const buz::color k_path_point_color = { 1.f, 0.0f, 0.0f, 1.0f };
 	const buz::color k_collider_color = { 0.2f, 1.0f, 0.2f, 1.0f };
@@ -103,6 +104,22 @@ namespace
 
 		return paths;
 	}
+
+	
+	std::vector<buz::model_node> create_camera_zones(const buz::model& map_model){
+		std::vector<buz::model_node> nodes;
+			
+		for (const auto& node : map_model.nodes)
+		{
+			// DONE change "col_" with some k costant so you dont have 2 failure point in the code (here and draw)
+			if (node.name.starts_with(k_camera_zone_name))
+			{
+				nodes.emplace_back(node);
+			}
+		}
+
+		return nodes;
+	}
 }
 
 level::level(const textured_model& map, const float step_height_m)
@@ -112,6 +129,7 @@ level::level(const textured_model& map, const float step_height_m)
 	, m_snake_spawn_pos(get_node(k_snake_spawn_pos_name).local_transform.translation)
 	, m_elevator_trigger_box(create_box(get_node(k_elevator_trigger_pos_name)))
 	, m_elevator_floor_box(create_box(get_node(k_elevator_floor_pos_name)))
+	, m_camera_zones(create_camera_zones(m_map.model))
 {
 	for (const auto& node : m_map.model.nodes)
 	{
@@ -144,6 +162,10 @@ const std::vector<buz::vec3>& level::get_path(int guard_index) const
 
 const std::vector<buz::vec3>& level::get_paths_points() const{
 	return m_path_points;	
+}
+
+const std::vector<buz::model_node>& level::get_camera_zones(){
+	return m_camera_zones;
 }
 
 int level::get_guard_number() const

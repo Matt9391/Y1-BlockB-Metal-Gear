@@ -28,6 +28,7 @@ class level{
     const collision_world& get_collision_world() const;
     const std::vector<buz::vec3>& get_path(int guard_index) const;
     const std::vector<buz::vec3>& get_paths_points() const;
+    const std::vector<buz::model_node>& get_camera_zones();
     int get_guard_number() const;
     const buz::vec3& get_snake_spawn_pos() const;
     const collider::box& get_elevator_trigger_box() const;
@@ -50,5 +51,7 @@ private:
     buz::vec3 m_snake_spawn_pos;
     collider::box m_elevator_trigger_box;
     collider::box m_elevator_floor_box;
+
+    std::vector<buz::model_node> m_camera_zones;
 
 };

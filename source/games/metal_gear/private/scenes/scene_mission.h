@@ -6,6 +6,7 @@
 #include "world/level.h"
 #include "math/view_cone.h"
 #include "audio/audio_player.h"
+#include "camera/camera_director.h"
 
 class game_settings;
 
@@ -30,6 +31,7 @@ private:
 	level m_level;
 	snake m_snake;
 	std::vector<guard_unit> m_guard_units;
+	camera_director m_camera_director;
 
 	//TODO: move outside the class
 	view_cone m_view_cone;

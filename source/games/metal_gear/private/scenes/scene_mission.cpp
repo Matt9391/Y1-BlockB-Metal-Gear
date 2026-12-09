@@ -51,19 +51,17 @@ namespace
 			buz::log::info("{{ \"fov\": {:.2f}, \"offset\": [{:.2f}, {:.2f}, {:.2f}], \"target_offset\": [{:.2f}, {:.2f}, {:.2f}] }}", cam.get_fov(), offset.x, offset.y, offset.z, target_offset.x, target_offset.y, target_offset.z);
 		}
 	}
-
-	buz::vec3 to_vec3(const std::array<float, 3> arr){
-		return {arr[0], arr[1], arr[2]};
-	}
 }
 
-
+camera_data c;
+camera_data c2;
 //TODO: review changes since I vibe-coded this, they are not hard but boring to do, review and improve/remove.
 scene_mission::scene_mission(scene_type this_scene, scene_type next_scene, asset_cache& asset_cache_, audio_player& audio_player_, game_settings& game_settings_)
 	: scene(this_scene, next_scene, asset_cache_)
-	, m_camera(game_settings_.get_camera().sets[0].fov, to_vec3(game_settings_.get_camera().sets[0].offset), to_vec3(game_settings_.get_camera().sets[0].target_offset)) // TODO: camera offset array in the JSON
-	, m_level(get_asset_cache().get_textured_model("models/dock_v14.glb"), game_settings_.get_world().step_height_m)
+	, m_camera(game_settings_.get_camera().zone_set[0],game_settings_.get_camera().transition_time_s) // TODO: camera offset array in the JSON
+	, m_level(get_asset_cache().get_textured_model("models/dock_v15.glb"), game_settings_.get_world().step_height_m)
 	, m_snake(get_asset_cache().get_textured_model("models/soldier.glb"), m_level.get_snake_spawn_pos(), game_settings_.get_snake(), game_settings_.get_world().fall_speed_m_per_s)
+	, m_camera_director(m_level.get_camera_zones(), game_settings_.get_camera().zone_set)
 	, m_view_cone(game_settings_.get_cone().view_distance_m, game_settings_.get_cone().cone_full_angle_deg, std::cos(buz::radians(game_settings_.get_cone().cone_full_angle_deg / 2.f)))
 	, m_elevator_call_time_elasped_s(0.f)
 	, m_elevator_call_time_s(3.f) //TODO: move this to settings
@@ -71,6 +69,8 @@ scene_mission::scene_mission(scene_type this_scene, scene_type next_scene, asset
 	, m_elevator_arrived(false)
 	, m_audio_player(audio_player_)
 {
+	c = game_settings_.get_camera().zone_set[1];
+	c2 = game_settings_.get_camera().zone_set[0];
 	// DONE: change guard number to some variable or settings
 	for (int i = 0; i < m_level.get_guard_number(); i++)
 	{
@@ -93,12 +93,16 @@ void scene_mission::on_update(buz::engine& engine, float delta_seconds)
 
 	update_camera_controls(m_camera, input, delta_seconds);
 	
+	m_camera.set_desired_data(m_camera_director.get_camera_zone_data({m_snake.get_character().get_centre(), m_snake.get_character().get_size()}));
+	if (input.was_key_pressed(buz::key::g)) { m_camera.set_desired_data(c); }
+	if (input.was_key_pressed(buz::key::f)) { m_camera.set_desired_data(c2); }
 	if (input.was_key_pressed(buz::key::space)) { set_invoke_next_scene(true); }
 	if (input.was_key_pressed(buz::key::b))
 	{
 		collision_math::collision_disabled = !collision_math::collision_disabled;
 		buz::log::info("coll {}", collision_math::collision_disabled);
 	}
+	m_camera.on_update(delta_seconds);
 
 	const buz::vec3 player_direction = player_control::compute_direction(input, m_camera.get_forward(), m_camera.get_right());
 	m_snake.on_update(delta_seconds, player_direction, m_level.get_collision_world());

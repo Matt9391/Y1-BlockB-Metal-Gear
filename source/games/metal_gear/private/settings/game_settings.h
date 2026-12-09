@@ -5,6 +5,7 @@
 #include "setting_types.h"
 
 
+
 class game_settings
 {
 public:
