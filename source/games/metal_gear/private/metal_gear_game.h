@@ -4,6 +4,7 @@
 #include "scenes/scene_handler.h"
 #include "assets/asset_cache.h"
 #include "settings/game_settings.h"
+#include "audio/audio_player.h"
 
 namespace buz
 {
@@ -42,5 +43,6 @@ private:
 
 	asset_cache m_asset_cache;
 	game_settings m_game_settings;
+	audio_player m_audio_player;
 	scene_handler m_scene_handler;
 };

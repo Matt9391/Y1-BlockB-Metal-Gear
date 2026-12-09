@@ -59,9 +59,9 @@ namespace
 
 
 //TODO: review changes since I vibe-coded this, they are not hard but boring to do, review and improve/remove.
-scene_mission::scene_mission(scene_type this_scene, scene_type next_scene, asset_cache& asset_cache_, game_settings& game_settings_)
+scene_mission::scene_mission(scene_type this_scene, scene_type next_scene, asset_cache& asset_cache_, audio_player& audio_player_, game_settings& game_settings_)
 	: scene(this_scene, next_scene, asset_cache_)
-	, m_camera(game_settings_.get_camera().sets[2].fov, to_vec3(game_settings_.get_camera().sets[2].offset), to_vec3(game_settings_.get_camera().sets[2].target_offset)) // TODO: camera offset array in the JSON
+	, m_camera(game_settings_.get_camera().sets[0].fov, to_vec3(game_settings_.get_camera().sets[0].offset), to_vec3(game_settings_.get_camera().sets[0].target_offset)) // TODO: camera offset array in the JSON
 	, m_level(get_asset_cache().get_textured_model("models/dock_v14.glb"), game_settings_.get_world().step_height_m)
 	, m_snake(get_asset_cache().get_textured_model("models/soldier.glb"), m_level.get_snake_spawn_pos(), game_settings_.get_snake(), game_settings_.get_world().fall_speed_m_per_s)
 	, m_view_cone(game_settings_.get_cone().view_distance_m, game_settings_.get_cone().cone_full_angle_deg, std::cos(buz::radians(game_settings_.get_cone().cone_full_angle_deg / 2.f)))
@@ -69,9 +69,10 @@ scene_mission::scene_mission(scene_type this_scene, scene_type next_scene, asset
 	, m_elevator_call_time_s(3.f) //TODO: move this to settings
 	, m_elevator_called(false)
 	, m_elevator_arrived(false)
+	, m_audio_player(audio_player_)
 {
 	// DONE: change guard number to some variable or settings
-	for (int i = 0; i < 0; i++)
+	for (int i = 0; i < m_level.get_guard_number(); i++)
 	{
 		m_guard_units.emplace_back(
 			guard_brain(m_level.get_path(i), game_settings_.get_guard().arrival_radius, game_settings_.get_guard().idle_time_s, game_settings_.get_guard().stuck_time_s, game_settings_.get_guard().grace_time_s, game_settings_.get_guard().walk_speed_m_per_s * 1.5f),
@@ -82,6 +83,8 @@ scene_mission::scene_mission(scene_type this_scene, scene_type next_scene, asset
 				game_settings_.get_guard().walk_speed_m_per_s,
 				game_settings_.get_world().fall_speed_m_per_s));
 	}
+
+	m_audio_player.play_music(audio_file::main_theme);
 }
 
 void scene_mission::on_update(buz::engine& engine, float delta_seconds)

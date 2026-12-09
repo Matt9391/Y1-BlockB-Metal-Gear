@@ -5,6 +5,7 @@
 #include "characters/guard_unit.h"
 #include "world/level.h"
 #include "math/view_cone.h"
+#include "audio/audio_player.h"
 
 class game_settings;
 
@@ -12,7 +13,7 @@ class game_settings;
 class scene_mission : public scene
 {
 public:
-	scene_mission(scene_type this_scene, scene_type next_scene, asset_cache& asset_cache_, game_settings& game_settings_);
+	scene_mission(scene_type this_scene, scene_type next_scene, asset_cache& asset_cache_, audio_player& audio_player_, game_settings& game_settings_);
 	~scene_mission() = default;
 	//----------------------------------------------------------
 	/// update logic
@@ -38,5 +39,7 @@ private:
 	const float m_elevator_call_time_s;
 	bool m_elevator_called;
 	bool m_elevator_arrived;
+
+	audio_player m_audio_player;
 
 };

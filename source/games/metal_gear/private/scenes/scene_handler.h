@@ -4,10 +4,11 @@
 #include "scene.h"
 #include "assets/asset_cache.h"
 #include "settings/game_settings.h"
+#include "audio/audio_player.h"
 
 class scene_handler {
     public:
-    scene_handler(scene_type startup_scene, asset_cache& asset_cache_, game_settings& game_settings_);
+    scene_handler(scene_type startup_scene, asset_cache& asset_cache_, audio_player& audio_player_, game_settings& game_settings_);
 
     scene_handler() = delete;
 
@@ -33,5 +34,6 @@ class scene_handler {
 
     asset_cache& m_asset_cache;
     game_settings& m_game_settings;
+    audio_player& m_audio_player;
 };
 

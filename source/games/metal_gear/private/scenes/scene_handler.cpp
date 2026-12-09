@@ -4,9 +4,10 @@
 #include "scene_game_complete.h"
 #include "scene_game_over.h"
 
-scene_handler::scene_handler(scene_type startup_scene, asset_cache& asset_cache_, game_settings& game_settings_)
+scene_handler::scene_handler(scene_type startup_scene, asset_cache& asset_cache_, audio_player& audio_player_, game_settings& game_settings_)
 	: m_asset_cache(asset_cache_)
 	, m_game_settings(game_settings_)
+	, m_audio_player(audio_player_)
 {
 	set_scene(startup_scene);
 }
@@ -32,33 +33,30 @@ void scene_handler::set_scene(scene_type scene_t)
 	{
 	case scene_type::menu:
 		m_current_scene = std::make_unique<scene_menu>(scene_type::menu,
-													  scene_type::mission,
-													  m_asset_cache
-													  );
+			scene_type::mission,
+			m_asset_cache);
 		break;
 	case scene_type::mission:
 		m_current_scene = std::make_unique<scene_mission>(scene_type::mission,
-													  scene_type::game_complete,
-													  m_asset_cache,
-													  m_game_settings);
+			scene_type::game_complete,
+			m_asset_cache,
+			m_audio_player,
+			m_game_settings);
 		break;
 	case scene_type::game_complete:
 		m_current_scene = std::make_unique<scene_game_complete>(scene_type::game_complete,
-													  scene_type::menu,
-													  m_asset_cache
-													  );
+			scene_type::menu,
+			m_asset_cache);
 		break;
 	case scene_type::game_over:
 		m_current_scene = std::make_unique<scene_game_over>(scene_type::game_over,
-													  scene_type::menu,
-													  m_asset_cache
-													  );
+			scene_type::menu,
+			m_asset_cache);
 		break;
 	default:
 		m_current_scene = std::make_unique<scene>(scene_type::game_complete,
-													  scene_type::menu,
-													  m_asset_cache
-													  );
+			scene_type::menu,
+			m_asset_cache);
 		break;
 	}
 }
