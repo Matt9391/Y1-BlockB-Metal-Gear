@@ -33,9 +33,8 @@ camera_director::camera_director(const std::vector<buz::model_node>& zones_camer
 const camera_data& camera_director::get_camera_zone_data(const collider::box& box) const{
         std::string_view zone_name = get_zone_name(box);
 
-    	for (size_t i = 0; i < m_zones_camera_data.size(); i++)
+    	for (const camera_data& data : m_zones_camera_data)
         {   
-            const camera_data& data{m_zones_camera_data[i]};
             if(zone_name == data.name){
                 return data;
             }
@@ -48,9 +47,8 @@ const camera_data& camera_director::get_camera_zone_data(const collider::box& bo
 
 std::string_view camera_director::get_zone_name(const collider::box& box) const
 {
-	for (size_t i = 0; i < m_zones_camera.size(); i++)
+	for (const buz::model_node& zone : m_zones_camera)
 	{
-		const buz::model_node& zone{ m_zones_camera[i] };
 		collider::box node_box = create_box(zone);
 		buz::vec3 overlap = collision_math::aabb_overlap(node_box.centre, node_box.size, box.centre, box.size);
 		if (collision_math::aabb_is_overlapping(overlap))

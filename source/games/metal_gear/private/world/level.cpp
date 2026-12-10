@@ -56,7 +56,7 @@ namespace
 		struct path_and_index
 		{
 			buz::vec3 point;
-			int index;
+			size_t index;
 		};
 
 		std::vector<std::vector<path_and_index>> temp_paths;
@@ -69,14 +69,14 @@ namespace
 
 				std::string path_data = node.name.substr(k_path_node_name.size());
 
-				std::size_t divider = path_data.find('_');
-				int guard_index = std::stoi(path_data.substr(0, divider));
+				size_t divider = path_data.find('_');
+				size_t guard_index = std::stoi(path_data.substr(0, divider));
 				std::string path_point_str = path_data.substr(divider + 1);
-				if (path_point_str.size() > 2)
+				if (path_point_str.size() > 2) // No more than 99 path points
 				{
 					buz::fatal_error("something is wrong with the path_point of the guard index: {}. error caused by: {}", guard_index, path_point_str);
 				}
-				int path_point_index = std::stoi(path_point_str);
+				size_t path_point_index = std::stoi(path_point_str);
 
 				if (temp_paths.size() <= guard_index)
 				{
@@ -87,18 +87,18 @@ namespace
 			}
 		}
 
-		for (size_t i = 0; i < temp_paths.size(); i++)
+		for (std::vector<path_and_index>& entry : temp_paths)
 		{
-			std::ranges::sort(temp_paths[i], [](const path_and_index& a, const path_and_index& b) { return a.index < b.index; });
+			std::ranges::sort(entry, [](const path_and_index& a, const path_and_index& b) { return a.index < b.index; });
 		}
 
 		paths.resize(temp_paths.size());
 
 		for (size_t i = 0; i < temp_paths.size(); i++)
 		{
-			for (size_t j = 0; j < temp_paths[i].size(); j++)
+			for (path_and_index& entry : temp_paths[i])
 			{
-				paths[i].emplace_back(temp_paths[i][j].point);
+				paths[i].emplace_back(entry.point);
 			}
 		}
 
@@ -152,7 +152,7 @@ const collision_world& level::get_collision_world() const
 	return m_collision_world;
 }
 
-const std::vector<buz::vec3>& level::get_path(int guard_index) const
+const std::vector<buz::vec3>& level::get_path(size_t guard_index) const
 {
 	assert(guard_index < m_guard_paths.size() && "[level] guard index is above paths size");
 
@@ -168,9 +168,9 @@ const std::vector<buz::model_node>& level::get_camera_zones(){
 	return m_camera_zones;
 }
 
-int level::get_guard_number() const
+size_t level::get_guard_number() const
 {
-	return static_cast<int>(m_guard_paths.size());
+	return m_guard_paths.size();
 }
 
 const buz::vec3& level::get_snake_spawn_pos() const
@@ -219,29 +219,27 @@ void level::draw_map(buz::world_renderer_3d& world_3d) const {
 void level::draw_debug_shapes(buz::world_renderer_3d& world_3d) const {
 	const std::vector<collider::box>& boxes = m_collision_world.get_boxes();
 
-	for (size_t i = 0; i < boxes.size(); i++)
+	for (const collider::box& b : boxes)
 	{
+
 		buz::debug_draw::box(world_3d,
-			buz::aabb_from_center_size(boxes[i].centre,
-				boxes[i].size),
+			buz::aabb_from_center_size(b.centre,
+				b.size),
 			k_collider_color);
 	}
 
-	for (size_t i = 0; i < m_guard_paths.size(); i++)
+	for (const std::vector<buz::vec3>& path : m_guard_paths)
 	{
-		for (size_t j = 0; j < m_guard_paths[i].size(); j++)
+		for (const buz::vec3& point : path)
 		{
 			buz::debug_draw::box(world_3d,
-				buz::aabb_from_center_size(m_guard_paths[i][j],
+				buz::aabb_from_center_size(point,
 					k_path_point_size),
 				k_path_point_color);
 		}
 	}
 
-	for (int i = 0; i < m_guard_paths.size(); i++){
-
-		
-		const std::vector<buz::vec3>& path = get_path(i);
+	for (const std::vector<buz::vec3>& path : m_guard_paths){
 		
 		int points = int(path.size());
 		for(int j = 0; j <= points; j++){
@@ -253,7 +251,7 @@ void level::draw_debug_shapes(buz::world_renderer_3d& world_3d) const {
 			
 			
 			buz::vec3 last_res = current_point;
-			for(int f = 0; f < 20; f++){
+			for(int f = 0; f <= 20; f++){
 				float t = game_math::remap(float(f),0.f,20.f, 0.f, 1.f);
 				buz::vec3 res = game_math::vec3_catmull_spline(previous_point, current_point, next_point, next_next_point, t);
 				
@@ -264,12 +262,9 @@ void level::draw_debug_shapes(buz::world_renderer_3d& world_3d) const {
 		}
 	}
 
-	for(size_t i = 0; i < m_camera_zones.size(); i++){
-		collider::box b = create_box(m_camera_zones[i]);
-		buz::debug_draw::box(world_3d,
-							 buz::aabb_from_center_size(b.centre,
-														b.size),
-														k_collider_color);
+	for(const buz::model_node& node : m_camera_zones){
+		collider::box b = create_box(node);
+		buz::debug_draw::box(world_3d,buz::aabb_from_center_size(b.centre,b.size),k_collider_color);
 	}
 
 }

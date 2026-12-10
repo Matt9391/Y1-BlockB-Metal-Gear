@@ -68,7 +68,7 @@ scene_mission::scene_mission(scene_type this_scene, scene_type next_scene, asset
 	, m_audio_player(audio_player_)
 {
 	// DONE: change guard number to some variable or settings
-	for (int i = 0; i < m_level.get_guard_number(); i++)
+	for (size_t i = 0; i < m_level.get_guard_number(); i++)
 	{
 		m_guard_units.emplace_back(
 			guard_brain(m_level.get_path(i), game_settings_.get_guard().arrival_radius, game_settings_.get_guard().idle_time_s, game_settings_.get_guard().stuck_time_s, game_settings_.get_guard().grace_time_s, game_settings_.get_guard().walk_speed_m_per_s * 1.5f),
@@ -101,10 +101,8 @@ void scene_mission::on_update(buz::engine& engine, float delta_seconds)
 	const buz::vec3 player_direction = player_control::compute_direction(input, m_camera.get_forward(), m_camera.get_right());
 	m_snake.on_update(delta_seconds, player_direction, m_level.get_collision_world());
 
-	for (int i = 0; i < m_guard_units.size(); i++)
+	for (guard_unit& g : m_guard_units)
 	{
-		guard_unit& g = m_guard_units[i];
-
 		bool snake_detected = game_math::is_point_in_cone(g.body.get_centre(), g.body.get_forward(), m_view_cone, m_snake.get_character().get_centre());
 		bool snake_in_sight = m_level.get_collision_world().vector_intersect_boxes(g.body.get_centre(), m_snake.get_character().get_centre());
 
@@ -172,9 +170,8 @@ void scene_mission::on_render_world(buz::engine& engine, buz::world_renderer_3d&
 
 	m_snake.get_character().draw_3d(world_3d);
 
-	for (int i = 0; i < m_guard_units.size(); i++)
+	for (guard_unit& g : m_guard_units)
 	{
-		guard_unit& g = m_guard_units[i];
 		g.body.draw_3d(world_3d);
 
 		buz::color cone_color{ 0.f, 0.f, 1.f, 1.f };
@@ -205,9 +202,8 @@ void scene_mission::on_render_screen(buz::engine& engine, buz::screen_renderer& 
 
 	buz::vec2 window_size = engine.get_window().get_size();
 	float char_size = 48;
-	for (int i = 0; i < m_guard_units.size(); i++)
+	for (guard_unit& g : m_guard_units)
 	{
-		guard_unit& g = m_guard_units[i];
 		if (g.brain.get_state() == guard_state::alert ||g.brain.get_state() == guard_state::evasion)
 		{
 			// TODO: move them to a function draw_alert_mark
