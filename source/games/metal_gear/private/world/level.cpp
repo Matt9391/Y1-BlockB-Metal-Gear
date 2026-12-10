@@ -264,6 +264,14 @@ void level::draw_debug_shapes(buz::world_renderer_3d& world_3d) const {
 		}
 	}
 
+	for(size_t i = 0; i < m_camera_zones.size(); i++){
+		collider::box b = create_box(m_camera_zones[i]);
+		buz::debug_draw::box(world_3d,
+							 buz::aabb_from_center_size(b.centre,
+														b.size),
+														k_collider_color);
+	}
+
 }
 const buz::model_node& level::get_node(const std::string_view& name) const
 {

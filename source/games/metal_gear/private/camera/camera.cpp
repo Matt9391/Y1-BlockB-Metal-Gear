@@ -24,6 +24,8 @@ void camera::set_target(const buz::vec3& target)
 }
 
 void camera::set_desired_data(const camera_data& camera_data_){
+	if(m_current_data.name == camera_data_.name) return;
+	
 	m_previous_data = m_current_data;
 	m_desider_data = camera_data_;
 	m_transition_time_elapsed_s = 0.f;

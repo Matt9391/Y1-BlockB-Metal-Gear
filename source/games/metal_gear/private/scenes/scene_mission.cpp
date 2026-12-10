@@ -53,8 +53,6 @@ namespace
 	}
 }
 
-camera_data c;
-camera_data c2;
 //TODO: review changes since I vibe-coded this, they are not hard but boring to do, review and improve/remove.
 scene_mission::scene_mission(scene_type this_scene, scene_type next_scene, asset_cache& asset_cache_, audio_player& audio_player_, game_settings& game_settings_)
 	: scene(this_scene, next_scene, asset_cache_)
@@ -69,8 +67,6 @@ scene_mission::scene_mission(scene_type this_scene, scene_type next_scene, asset
 	, m_elevator_arrived(false)
 	, m_audio_player(audio_player_)
 {
-	c = game_settings_.get_camera().zone_set[1];
-	c2 = game_settings_.get_camera().zone_set[0];
 	// DONE: change guard number to some variable or settings
 	for (int i = 0; i < m_level.get_guard_number(); i++)
 	{
@@ -94,8 +90,6 @@ void scene_mission::on_update(buz::engine& engine, float delta_seconds)
 	update_camera_controls(m_camera, input, delta_seconds);
 	
 	m_camera.set_desired_data(m_camera_director.get_camera_zone_data({m_snake.get_character().get_centre(), m_snake.get_character().get_size()}));
-	if (input.was_key_pressed(buz::key::g)) { m_camera.set_desired_data(c); }
-	if (input.was_key_pressed(buz::key::f)) { m_camera.set_desired_data(c2); }
 	if (input.was_key_pressed(buz::key::space)) { set_invoke_next_scene(true); }
 	if (input.was_key_pressed(buz::key::b))
 	{
