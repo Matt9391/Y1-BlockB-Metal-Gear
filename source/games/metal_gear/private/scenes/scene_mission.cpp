@@ -54,7 +54,7 @@ namespace
 }
 
 //TODO: review changes since I vibe-coded this, they are not hard but boring to do, review and improve/remove.
-scene_mission::scene_mission(scene_type this_scene, scene_type next_scene, asset_cache& asset_cache_, audio_player& audio_player_, game_settings& game_settings_)
+scene_mission::scene_mission(scene_type this_scene, scene_type next_scene, asset_cache& asset_cache_, audio_player& audio_player_, const game_settings& game_settings_)
 	: scene(this_scene, next_scene, asset_cache_)
 	, m_camera(game_settings_.get_camera().zone_set[0],game_settings_.get_camera().transition_time_s) // TODO: camera offset array in the JSON
 	, m_level(get_asset_cache().get_textured_model("models/dock_v15.glb"), game_settings_.get_world().step_height_m)
@@ -71,13 +71,14 @@ scene_mission::scene_mission(scene_type this_scene, scene_type next_scene, asset
 	for (size_t i = 0; i < m_level.get_guard_number(); i++)
 	{
 		m_guard_units.emplace_back(
-			guard_brain(m_level.get_path(i), game_settings_.get_guard().arrival_radius, game_settings_.get_guard().idle_time_s, game_settings_.get_guard().stuck_time_s, game_settings_.get_guard().grace_time_s, game_settings_.get_guard().walk_speed_m_per_s * 1.5f),
+			guard_brain(m_level.get_path(i), game_settings_.get_guard()),
 			character(
 				get_asset_cache().get_textured_model("models/soldier.glb"),	
 				m_level.get_path(i).at(0),
 				game_settings_.get_guard().turn_speed_deg_per_s,
 				game_settings_.get_guard().walk_speed_m_per_s,
-				game_settings_.get_world().fall_speed_m_per_s));
+				game_settings_.get_world().fall_speed_m_per_s
+			));
 	}
 
 	m_audio_player.play_music(audio_file::main_theme);

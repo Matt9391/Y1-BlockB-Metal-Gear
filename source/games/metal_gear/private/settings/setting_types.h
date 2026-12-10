@@ -14,6 +14,7 @@ struct guard_settings{
     float idle_time_s;
     float stuck_time_s;
     float grace_time_s;
+    float carrot_speed_m_s;
 };
 
 struct cone_settings{

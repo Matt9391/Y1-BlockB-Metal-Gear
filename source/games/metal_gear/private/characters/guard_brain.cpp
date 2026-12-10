@@ -2,6 +2,7 @@
 #include "math/game_math.h"
 #include "core/assert.h"
 #include "core/log.h"
+#include "settings/setting_types.h"
 
 
 namespace
@@ -56,23 +57,23 @@ namespace
 	}
 }
 
-guard_brain::guard_brain(std::vector<buz::vec3> path, float arrival_radius, float idle_time_s, float stuck_time_s, float grace_time_s, float carrot_speed_m_s)
+guard_brain::guard_brain(std::vector<buz::vec3> path, const guard_settings& settings)
 	: m_state(guard_state::patrol)
 	, m_next_point_index(0)
 	, m_path(std::move(path))
-	, m_arrival_radius(arrival_radius)
-	, m_idle_time_s(idle_time_s)
+	, m_arrival_radius(settings.arrival_radius)
+	, m_idle_time_s(settings.idle_time_s)
 	, m_time_elapsed_s(0.f)
-	, m_stuck_time_s(stuck_time_s)
+	, m_stuck_time_s(settings.stuck_time_s)
 	, m_stuck_time_elapsed_s(0.f)
-	, m_grace_time_s(grace_time_s)
+	, m_grace_time_s(settings.grace_time_s)
 	, m_grace_time_elapsed_s(0.f)
 	, m_is_snake_in_sight(false)
 	, m_hear_snake(false)
 	, m_target({ 0.f })
 	, m_search_time_s(5.f) //TODO: put it in the settings
 	, m_search_time_elapsed_s(0.f)
-	, m_carrot_speed_m_s(carrot_speed_m_s)
+	, m_carrot_speed_m_s(settings.carrot_speed_m_s)
 	, m_segment_index(0)
 	, m_points_number(int(m_path.size()))
 	, m_t(0.f)

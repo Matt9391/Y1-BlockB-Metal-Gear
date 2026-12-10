@@ -14,7 +14,7 @@ class game_settings;
 class scene_mission : public scene
 {
 public:
-	scene_mission(scene_type this_scene, scene_type next_scene, asset_cache& asset_cache_, audio_player& audio_player_, game_settings& game_settings_);
+	scene_mission(scene_type this_scene, scene_type next_scene, asset_cache& asset_cache_, audio_player& audio_player_, const game_settings& game_settings_);
 	~scene_mission() = default;
 	//----------------------------------------------------------
 	/// update logic

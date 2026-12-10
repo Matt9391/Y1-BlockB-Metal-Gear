@@ -1,20 +1,128 @@
 {
-    "snake" : {
-        "walk_speed_m_per_s" :  10,
-        "turn_speed_deg_per_s" : 500
+    "snake": {
+        "walk_speed_m_per_s": 10,
+        "turn_speed_deg_per_s": 500
     },
-    "guard" : {
-        "walk_speed_m_per_s" : 6,
-        "turn_speed_deg_per_s" : 500,
-        "arrival_radius" : 0.15,
-        "idle_time_s" : 2.2
+    "guard": {
+        "walk_speed_m_per_s": 6,
+        "turn_speed_deg_per_s": 500,
+        "arrival_radius": 0.15,
+        "idle_time_s": 2.2,
+        "stuck_time_s": 3.0,
+        "grace_time_s": 1.0,
+        "carrot_speed_m_s" : 9
     },
-    "cone" : {
-        "view_distance_m" : 3,
-        "cone_full_angle_deg" : 60
-    } ,
-    "world" : { 
-        "fall_speed_m_per_s" : 10,
-        "step_height_m" : 0.5
+    "cone": {
+        "view_distance_m": 3,
+        "cone_full_angle_deg": 60
+    },
+    "world": {
+        "fall_speed_m_per_s": 10,
+        "step_height_m": 0.5
+    },
+    "camera": {
+        "transition_time_s" : 0.4,
+        "zone_set" : [
+            {
+                "name" : "camera_zone_default",
+                "fov": 51.65935,
+                "offset": [
+                    -0.00088117365,
+                    6.7837286,
+                    2.3491058
+                ],
+                "target_offset": [
+                    0.0,
+                    0.033522233,
+                    -0.20749043
+                ]
+            },
+            {
+                "name" : "camera_zone_forklift",
+                "fov": 20,
+                "offset": [
+                    1.25,
+                    1.14,
+                    6.61
+                ],
+                "target_offset": [
+                    0.87,
+                    0.96,
+                    0.29
+                ]
+            }
+        ],
+        "lean_set": [
+            {   
+                "name" : "idk_yet",
+                "fov": 56.98,
+                "offset": [
+                    0.47,
+                    0.72,
+                    7.98
+                ],
+                "target_offset": [
+                    1.09,
+                    0.82,
+                    -4.78
+                ]
+            },
+            {
+                "name" : "idk_yet",
+                "fov": 56.98,
+                "offset": [
+                    -0.31,
+                    0.72,
+                    7.99
+                ],
+                "target_offset": [
+                    -0.78,
+                    0.82,
+                    -4.78
+                ]
+            },
+            {
+                "name" : "idk_yet",
+                "fov": 68.06,
+                "offset": [
+                    -7.95,
+                    0.72,
+                    0.84
+                ],
+                "target_offset": [
+                    6.21,
+                    0.39,
+                    0.17
+                ]
+            },
+            {
+                "name" : "idk_yet",
+                "fov": 70.57,
+                "offset": [
+                    2.51,
+                    0.23,
+                    -0.29
+                ],
+                "target_offset": [
+                    -0.77,
+                    0.93,
+                    -0.89
+                ]
+            },
+            {
+                "name" : "idk_yet",
+                "fov": 70.57,
+                "offset": [
+                    2.48,
+                    0.23,
+                    0.52
+                ],
+                "target_offset": [
+                    -0.47,
+                    0.92,
+                    1.11
+                ]
+            }
+        ]
     }
-}   
+}

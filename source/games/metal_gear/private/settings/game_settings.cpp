@@ -22,7 +22,7 @@ namespace glm
 }
 // Settings serialization
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(snake_settings, walk_speed_m_per_s, turn_speed_deg_per_s)
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(guard_settings, walk_speed_m_per_s, turn_speed_deg_per_s, arrival_radius, idle_time_s, stuck_time_s, grace_time_s)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(guard_settings, walk_speed_m_per_s, turn_speed_deg_per_s, arrival_radius, idle_time_s, stuck_time_s, grace_time_s, carrot_speed_m_s)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(cone_settings, view_distance_m, cone_full_angle_deg)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(world_settings, fall_speed_m_per_s, step_height_m)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(camera_data, name, fov, offset, target_offset)
