@@ -10,7 +10,8 @@
         "idle_time_s": 2.2,
         "stuck_time_s": 3.0,
         "grace_time_s": 1.0,
-        "carrot_speed_m_s" : 9
+        "carrot_speed_m_s" : 9.0,
+        "search_time_s" : 5.0
     },
     "cone": {
         "view_distance_m": 3,
@@ -18,7 +19,8 @@
     },
     "world": {
         "fall_speed_m_per_s": 10,
-        "step_height_m": 0.5
+        "step_height_m": 0.5,
+        "elevator_call_time_s" : 3.0
     },
     "camera": {
         "transition_time_s" : 0.4,

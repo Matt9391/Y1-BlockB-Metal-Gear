@@ -34,7 +34,7 @@ metal_gear_game::metal_gear_game(buz::engine& engine)
 	, m_asset_cache(engine)
 	, m_game_settings("settings/game_settings.json")
 	, m_audio_player(engine.get_audio())
-	, m_scene_handler(scene_type::menu, m_asset_cache, m_audio_player, m_game_settings)
+	, m_scene_handler(engine, scene_type::menu, m_asset_cache, m_audio_player, m_game_settings)
 {
 }
 

@@ -6,11 +6,11 @@
 class camera
 {
 public:
-    camera(const camera_data& camera_data_, const float transition_time_s);
+    camera(buz::vec2 window_size, const camera_data& camera_data_, const float transition_time_s);
 
     buz::mat4 get_view_matrix() const;
-    //TODO: cache window_size
-    buz::mat4 get_projx_matrix(buz::vec2 window_size) const;
+    //DONE: cache window_size
+    buz::mat4 get_projx_matrix() const;
 
     buz::vec3 get_forward() const;
     buz::vec3 get_right() const;
@@ -34,6 +34,9 @@ public:
 
 private:
 	void set_offset(const buz::vec3& offset);
+
+    buz::vec2 m_window_size;
+
     camera_data m_previous_data;
     camera_data m_current_data;
     camera_data m_desider_data;

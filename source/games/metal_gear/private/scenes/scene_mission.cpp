@@ -12,6 +12,7 @@
 
 namespace
 {
+	//TODO: review changes since I vibe-coded this, they are not hard but boring to do, review and improve/remove.
 	void update_camera_controls(camera& cam, const buz::input& input, float delta_seconds)
 	{
 		const float orbit_speed = buz::radians(90.f) * delta_seconds;
@@ -53,16 +54,15 @@ namespace
 	}
 }
 
-//TODO: review changes since I vibe-coded this, they are not hard but boring to do, review and improve/remove.
-scene_mission::scene_mission(scene_type this_scene, scene_type next_scene, asset_cache& asset_cache_, audio_player& audio_player_, const game_settings& game_settings_)
+scene_mission::scene_mission(buz::engine& engine, scene_type this_scene, scene_type next_scene, asset_cache& asset_cache_, audio_player& audio_player_, const game_settings& settings)
 	: scene(this_scene, next_scene, asset_cache_)
-	, m_camera(game_settings_.get_camera().zone_set[0],game_settings_.get_camera().transition_time_s) // TODO: camera offset array in the JSON
-	, m_level(get_asset_cache().get_textured_model("models/dock_v15.glb"), game_settings_.get_world().step_height_m)
-	, m_snake(get_asset_cache().get_textured_model("models/soldier.glb"), m_level.get_snake_spawn_pos(), game_settings_.get_snake(), game_settings_.get_world().fall_speed_m_per_s)
-	, m_camera_director(m_level.get_camera_zones(), game_settings_.get_camera().zone_set)
-	, m_view_cone(game_settings_.get_cone().view_distance_m, game_settings_.get_cone().cone_full_angle_deg, std::cos(buz::radians(game_settings_.get_cone().cone_full_angle_deg / 2.f)))
+	, m_camera(engine.get_window().get_size(),settings.get_camera().zone_set[0],settings.get_camera().transition_time_s) // DONE: camera offset array in the JSON
+	, m_level(get_asset_cache().get_textured_model("models/dock_v15.glb"), settings.get_world().step_height_m)
+	, m_snake(get_asset_cache().get_textured_model("models/soldier.glb"), m_level.get_snake_spawn_pos(), settings.get_snake(), settings.get_world().fall_speed_m_per_s)
+	, m_camera_director(m_level.get_camera_zones(), settings.get_camera().zone_set)
+	, m_view_cone(settings.get_cone().view_distance_m, settings.get_cone().cone_full_angle_deg, std::cos(buz::radians(settings.get_cone().cone_full_angle_deg / 2.f)))
 	, m_elevator_call_time_elasped_s(0.f)
-	, m_elevator_call_time_s(3.f) //TODO: move this to settings
+	, m_elevator_call_time_s(settings.get_world().elevator_call_time_s) //DONE: move this to settings
 	, m_elevator_called(false)
 	, m_elevator_arrived(false)
 	, m_audio_player(audio_player_)
@@ -71,13 +71,13 @@ scene_mission::scene_mission(scene_type this_scene, scene_type next_scene, asset
 	for (size_t i = 0; i < m_level.get_guard_number(); i++)
 	{
 		m_guard_units.emplace_back(
-			guard_brain(m_level.get_path(i), game_settings_.get_guard()),
+			guard_brain(m_level.get_path(i), settings.get_guard()),
 			character(
 				get_asset_cache().get_textured_model("models/soldier.glb"),	
 				m_level.get_path(i).at(0),
-				game_settings_.get_guard().turn_speed_deg_per_s,
-				game_settings_.get_guard().walk_speed_m_per_s,
-				game_settings_.get_world().fall_speed_m_per_s
+				settings.get_guard().turn_speed_deg_per_s,
+				settings.get_guard().walk_speed_m_per_s,
+				settings.get_world().fall_speed_m_per_s
 			));
 	}
 
@@ -163,9 +163,9 @@ void scene_mission::on_update(buz::engine& engine, float delta_seconds)
 	m_camera.set_target(m_snake.get_character().get_pos());
 }
 
-void scene_mission::on_render_world(buz::engine& engine, buz::world_renderer_3d& world_3d)
+void scene_mission::on_render_world(buz::engine&, buz::world_renderer_3d& world_3d)
 {
-	world_3d.set_camera(m_camera.get_view_matrix(), m_camera.get_projx_matrix(engine.get_window().get_size()));
+	world_3d.set_camera(m_camera.get_view_matrix(), m_camera.get_projx_matrix());
 
 	m_level.draw_3d(world_3d);
 
@@ -210,7 +210,7 @@ void scene_mission::on_render_screen(buz::engine& engine, buz::screen_renderer& 
 			// TODO: move them to a function draw_alert_mark
 			buz::vec3 point = g.body.get_centre();
 			point.y += g.body.get_size().y / 1.5f;
-			buz::vec4 spot_mark = m_camera.get_projx_matrix(window_size) * m_camera.get_view_matrix() * buz::vec4{ point, 1.f };
+			buz::vec4 spot_mark = m_camera.get_projx_matrix() * m_camera.get_view_matrix() * buz::vec4{ point, 1.f };
 			if (spot_mark.w <= 0)
 			{
 				continue;

@@ -2,6 +2,7 @@
 #include <cmath>
 #include "core/log.h"
 #include "math/game_math.h"
+#include "utils/utl.h"
 #include <algorithm>
 
 namespace collision_math{   
@@ -37,12 +38,12 @@ namespace collision_math{
         buz::vec3 lifted_centre = centre; 
         buz::vec3 plain_centre = centre; 
 
-        //TODO: replace 0,2 with axis::x, axis::z
-        plain_centre = resolve_single_axis_over_boxes(0, plain_centre, size, displacement,boxes); //new x moved centre
+        //DONE: replace 0,2 with axis::x, axis::z
+        plain_centre = resolve_single_axis_over_boxes(static_cast<int>(utl::axis::x), plain_centre, size, displacement,boxes); //new x moved centre
         const float got_x = plain_centre.x;
-        plain_centre = resolve_single_axis_over_boxes(2, plain_centre, size, displacement,boxes); //new z moved centre
+        plain_centre = resolve_single_axis_over_boxes(static_cast<int>(utl::axis::z), plain_centre, size, displacement,boxes); //new z moved centre
         const float got_z = plain_centre.z;
-        plain_centre = resolve_single_axis_over_boxes(1, plain_centre, size, displacement,boxes); //new y moved centre
+        plain_centre = resolve_single_axis_over_boxes(static_cast<int>(utl::axis::y), plain_centre, size, displacement,boxes); //new y moved centre
 
         if(std::abs((got_x - old_centre.x) - displacement.x) > k_epsilon || std::abs((got_z - old_centre.z) - displacement.z) > k_epsilon){
             lifted_centre.y += step_height_m;
@@ -50,9 +51,9 @@ namespace collision_math{
             return plain_centre;
         }
 
-        lifted_centre = resolve_single_axis_over_boxes(0, lifted_centre, size, displacement,boxes); //new x moved centre
-        lifted_centre = resolve_single_axis_over_boxes(2, lifted_centre, size, displacement,boxes); //new z moved centre
-        lifted_centre = resolve_single_axis_over_boxes(1, lifted_centre, size, -buz::vec3{0.f, step_height_m, 0.f}, boxes); //new z moved centre
+        lifted_centre = resolve_single_axis_over_boxes(static_cast<int>(utl::axis::x), lifted_centre, size, displacement,boxes); //new x moved centre
+        lifted_centre = resolve_single_axis_over_boxes(static_cast<int>(utl::axis::z), lifted_centre, size, displacement,boxes); //new z moved centre
+        lifted_centre = resolve_single_axis_over_boxes(static_cast<int>(utl::axis::y), lifted_centre, size, -buz::vec3{0.f, step_height_m, 0.f}, boxes); //new z moved centre
 
         float flat_d = game_math::flat_distance(old_centre,lifted_centre);
         if(flat_d > game_math::flat_distance(old_centre,plain_centre)+ k_epsilon){

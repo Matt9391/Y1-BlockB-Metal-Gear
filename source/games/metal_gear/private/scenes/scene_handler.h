@@ -5,10 +5,11 @@
 #include "assets/asset_cache.h"
 #include "settings/game_settings.h"
 #include "audio/audio_player.h"
+#include "engine/engine.h"
 
 class scene_handler {
     public:
-    scene_handler(scene_type startup_scene, asset_cache& asset_cache_, audio_player& audio_player_, game_settings& game_settings_);
+    scene_handler(buz::engine& engine, scene_type startup_scene, asset_cache& asset_cache_, audio_player& audio_player_, game_settings& game_settings_);
 
     scene_handler() = delete;
 
@@ -32,6 +33,7 @@ class scene_handler {
 
     std::unique_ptr<scene> m_current_scene;
 
+    buz::engine& m_engine;
     asset_cache& m_asset_cache;
     game_settings& m_game_settings;
     audio_player& m_audio_player;

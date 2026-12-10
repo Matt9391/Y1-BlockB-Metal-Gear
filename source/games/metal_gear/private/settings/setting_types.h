@@ -15,6 +15,7 @@ struct guard_settings{
     float stuck_time_s;
     float grace_time_s;
     float carrot_speed_m_s;
+    float search_time_s;
 };
 
 struct cone_settings{
@@ -25,6 +26,7 @@ struct cone_settings{
 struct world_settings{
     float fall_speed_m_per_s;
     float step_height_m;
+    float elevator_call_time_s;
 };
 
 

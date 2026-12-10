@@ -6,6 +6,7 @@
 #include "core/assert.h"
 #include <algorithm>
 #include "math/game_math.h"
+#include "utils/utl.h"
 
 namespace
 {
@@ -19,20 +20,6 @@ namespace
 	const buz::color k_path_point_color = { 1.f, 0.0f, 0.0f, 1.0f };
 	const buz::color k_collider_color = { 0.2f, 1.0f, 0.2f, 1.0f };
 
-	collider::box create_box(const buz::model_node& node)
-	{
-		buz::vec3 centre;
-		buz::vec3 size;
-		if(node.shape){
-			centre = node.shape->get_bounds().center() + node.local_transform.translation;
-			size = node.shape->get_bounds().size() * node.local_transform.scale;
-		}else{
-			centre = node.local_transform.translation;
-			size = 2.f * node.local_transform.scale;
-		}
-
-		return collider::box{ centre, size };
-	}
 
 	std::vector<collider::box> create_boxes(const buz::model& map_model)
 	{
@@ -42,7 +29,7 @@ namespace
 			// DONE change "col_" with some k costant so you dont have 2 failure point in the code (here and draw)
 			if (node.name.starts_with(k_collision_node_name))
 			{
-				boxes.emplace_back(create_box(node));	
+				boxes.emplace_back(utl::create_box(node));	
 			}
 		}
 
@@ -127,8 +114,8 @@ level::level(const textured_model& map, const float step_height_m)
 	, m_collision_world(std::move(create_boxes(m_map.model)), step_height_m)
 	, m_guard_paths(std::move(create_paths(m_map.model)))
 	, m_snake_spawn_pos(get_node(k_snake_spawn_pos_name).local_transform.translation)
-	, m_elevator_trigger_box(create_box(get_node(k_elevator_trigger_pos_name)))
-	, m_elevator_floor_box(create_box(get_node(k_elevator_floor_pos_name)))
+	, m_elevator_trigger_box(utl::create_box(get_node(k_elevator_trigger_pos_name)))
+	, m_elevator_floor_box(utl::create_box(get_node(k_elevator_floor_pos_name)))
 	, m_camera_zones(std::move(create_camera_zones(m_map.model)))
 {
 	for (const auto& node : m_map.model.nodes)
@@ -263,7 +250,7 @@ void level::draw_debug_shapes(buz::world_renderer_3d& world_3d) const {
 	}
 
 	for(const buz::model_node& node : m_camera_zones){
-		collider::box b = create_box(node);
+		collider::box b = utl::create_box(node);
 		buz::debug_draw::box(world_3d,buz::aabb_from_center_size(b.centre,b.size),k_collider_color);
 	}
 

@@ -4,8 +4,9 @@
 #include <cmath>
 #include "math/game_math.h"
 
-camera::camera(const camera_data& camera_data_, const float transition_time_s)
-	: m_previous_data{ camera_data_}
+camera::camera(buz::vec2 window_size, const camera_data& camera_data_, const float transition_time_s)
+	: m_window_size(window_size)
+	, m_previous_data{ camera_data_}
 	, m_current_data{ m_previous_data}
 	, m_desider_data{ m_current_data }
 	, m_target{ 0.f, 0.f, 0.f }
@@ -24,8 +25,8 @@ void camera::set_target(const buz::vec3& target)
 }
 
 void camera::set_desired_data(const camera_data& camera_data_){
-	if(m_current_data.name == camera_data_.name) return;
-	
+	if(m_desider_data.name == camera_data_.name) return;
+
 	m_previous_data = m_current_data;
 	m_desider_data = camera_data_;
 	m_transition_time_elapsed_s = 0.f;
@@ -64,13 +65,12 @@ buz::mat4 camera::get_view_matrix() const
 	return view_matrix;
 }
 
-buz::mat4 camera::get_projx_matrix(buz::vec2 window_size) const
+buz::mat4 camera::get_projx_matrix() const
 {
-	buz::mat4 projx_matrix = glm::perspectiveFovRH_ZO(buz::radians(m_current_data.fov), window_size.x, window_size.y, m_near_limit, m_far_limit);
+	buz::mat4 projx_matrix = glm::perspectiveFovRH_ZO(buz::radians(m_current_data.fov), m_window_size.x, m_window_size.y, m_near_limit, m_far_limit);
 	return projx_matrix;
 }
 
-// TODO: review changes since I vibe-coded this, they are not hard but boring to do, review and improve/remove.
 
 buz::vec3 camera::get_forward() const
 {
@@ -87,6 +87,7 @@ buz::vec3 camera::get_right() const
 	return buz::vec3{ -fwd.z, 0.f, fwd.x };
 }
 
+// DONE: review changes since I vibe-coded this, they are not hard but boring to do, review and improve/remove.
 void camera::set_offset(const buz::vec3& offset)
 {
 	m_current_data.offset = offset;

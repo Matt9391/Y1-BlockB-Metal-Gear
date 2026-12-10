@@ -4,9 +4,9 @@
 
 namespace
 {
-	// TODO: implement catmull spline
+	// DONE: implement catmull spline
+	
 	//! start will be the one that gets edited and returned so it has to be copy
-
 	/// @brief linear interpolation between 2 poses
 	/// @param start_pose
 	/// @param end_pose

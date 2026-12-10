@@ -2,27 +2,7 @@
 #include "collision/collision_math.h"
 #include "renderer_3d/mesh.h" //needed for the .shape
 #include "core/assert.h"
-
-namespace
-{
-	collider::box create_box(const buz::model_node& node) // TODO THIS needs to be moved in a shared namespace since its currently duplicated in level
-	{
-		buz::vec3 centre;
-		buz::vec3 size;
-		if (node.shape)
-		{
-			centre = node.shape->get_bounds().center() + node.local_transform.translation;
-			size = node.shape->get_bounds().size() * node.local_transform.scale;
-		}
-		else
-		{
-			centre = node.local_transform.translation;
-			size = 2.f * node.local_transform.scale;
-		}
-
-		return collider::box{ centre, size };
-	}
-};
+#include "utils/utl.h"
 
 camera_director::camera_director(const std::vector<buz::model_node>& zones_camera, const std::vector<camera_data>& zones_camera_data)
 	: m_zones_camera(zones_camera)
@@ -49,7 +29,7 @@ std::string_view camera_director::get_zone_name(const collider::box& box) const
 {
 	for (const buz::model_node& zone : m_zones_camera)
 	{
-		collider::box node_box = create_box(zone);
+		collider::box node_box = utl::create_box(zone);
 		buz::vec3 overlap = collision_math::aabb_overlap(node_box.centre, node_box.size, box.centre, box.size);
 		if (collision_math::aabb_is_overlapping(overlap))
 		{
