@@ -20,7 +20,7 @@ buz::vec3 collision_world::resolve_move(const collider::box& box, buz::vec3 disp
 bool collision_world::vector_intersect_boxes(buz::vec3 origin, buz::vec3 end) const{
 	for(const collider::box& b : m_boxes){
 		if(collision_math::vector_intersect_box(origin, end, b))
-			return false;
+			return true;
 	}
-	return true;
+	return false;
 }

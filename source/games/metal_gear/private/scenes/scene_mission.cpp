@@ -105,7 +105,7 @@ void scene_mission::on_update(buz::engine& engine, float delta_seconds)
 	for (guard_unit& g : m_guard_units)
 	{
 		bool snake_detected = game_math::is_point_in_cone(g.body.get_centre(), g.body.get_forward(), m_view_cone, m_snake.get_character().get_centre());
-		bool snake_in_sight = m_level.get_collision_world().vector_intersect_boxes(g.body.get_centre(), m_snake.get_character().get_centre());
+		bool snake_in_sight = !m_level.get_collision_world().vector_intersect_boxes(g.body.get_centre(), m_snake.get_character().get_centre());
 
 		buz::vec3 hear_pos = g.body.get_pos();
 		if(input.was_key_pressed(buz::key::j)) { 

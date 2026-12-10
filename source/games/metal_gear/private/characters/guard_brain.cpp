@@ -186,7 +186,7 @@ void guard_brain::update_patrolling(const buz::vec3& guard_feet_pos, float dt)
 	
 	const float d = game_math::flat_distance_square(guard_feet_pos, m_target);
 
-	if (d < 1.f) {
+	if (d < 1.f) { //TODO 1.0f is the distance of the gate and  belongs to settings
 		m_stuck_time_elapsed_s = 0.f;
 		
 		{

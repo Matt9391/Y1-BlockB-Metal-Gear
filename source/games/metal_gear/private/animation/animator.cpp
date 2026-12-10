@@ -109,7 +109,7 @@ void animator::play_animation(float dt_s)
 
 	m_current_frame = buz::clamp(int(m_elapsed_time * m_clip->frames_per_second), 0, int(m_clip->frames.size()) - 1);
 
-	float t = m_elapsed_time * m_clip->frames_per_second - m_current_frame;  // t = i.t - i
+	const float t = m_elapsed_time * m_clip->frames_per_second - m_current_frame;  // t = i.t - i
 	
 
 

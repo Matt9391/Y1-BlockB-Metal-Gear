@@ -42,6 +42,6 @@ private:
 	bool m_elevator_called;
 	bool m_elevator_arrived;
 
-	audio_player m_audio_player;
+	audio_player& m_audio_player;
 
 };

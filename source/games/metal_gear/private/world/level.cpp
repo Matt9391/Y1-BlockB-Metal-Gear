@@ -56,7 +56,7 @@ namespace
 
 				std::string path_data = node.name.substr(k_path_node_name.size());
 
-				size_t divider = path_data.find('_');
+				const size_t divider = path_data.find('_');
 				size_t guard_index = std::stoi(path_data.substr(0, divider));
 				std::string path_point_str = path_data.substr(divider + 1);
 				if (path_point_str.size() > 2) // No more than 99 path points
@@ -151,7 +151,7 @@ const std::vector<buz::vec3>& level::get_paths_points() const{
 	return m_path_points;	
 }
 
-const std::vector<buz::model_node>& level::get_camera_zones(){
+const std::vector<buz::model_node>& level::get_camera_zones() const{
 	return m_camera_zones;
 }
 
@@ -228,8 +228,8 @@ void level::draw_debug_shapes(buz::world_renderer_3d& world_3d) const {
 
 	for (const std::vector<buz::vec3>& path : m_guard_paths){
 		
-		int points = int(path.size());
-		for(int j = 0; j <= points; j++){
+		const int points = int(path.size());
+	for(int j = 0; j <= points; j++){
 			
 			const buz::vec3 previous_point = path[game_math::wrap_index(j - 1, points)];
 			const buz::vec3 current_point = path[game_math::wrap_index(j, points)];

@@ -13,6 +13,8 @@ public:
     bool play_sound(audio_file f);
 
 private:
+    std::string_view get_audio_name(audio_file f);
+
     buz::audio& m_audio;
 
 	std::array<std::string, static_cast<std::size_t>(audio_file::count)> m_audio_files;

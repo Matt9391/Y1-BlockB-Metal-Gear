@@ -128,12 +128,12 @@ namespace collision_math{
         near_far nf_z = get_near_far_per_axis(2, origin, end, box);
         if(std::isnan(nf_z.near)) return false;
 
-        float entry_x = std::min(nf_x.near, nf_x.far);
-        float exit_x  = std::max(nf_x.near, nf_x.far);
-        float entry_y = std::min(nf_y.near, nf_y.far);
-        float exit_y  = std::max(nf_y.near, nf_y.far);
-        float entry_z = std::min(nf_z.near, nf_z.far);
-        float exit_z  = std::max(nf_z.near, nf_z.far);
+        const float entry_x = std::min(nf_x.near, nf_x.far);
+        const float exit_x  = std::max(nf_x.near, nf_x.far);
+        const float entry_y = std::min(nf_y.near, nf_y.far);
+        const float exit_y  = std::max(nf_y.near, nf_y.far);
+        const float entry_z = std::min(nf_z.near, nf_z.far);
+        const float exit_z  = std::max(nf_z.near, nf_z.far);
 
         float min_range = std::max({entry_x, entry_y, entry_z});
         float max_range = std::min({exit_x, exit_y, exit_z});

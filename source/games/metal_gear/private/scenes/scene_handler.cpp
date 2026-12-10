@@ -3,6 +3,8 @@
 #include "scene_mission.h"
 #include "scene_game_complete.h"
 #include "scene_game_over.h"
+#include "engine/engine.h"
+
 
 scene_handler::scene_handler(buz::engine& engine, scene_type startup_scene, asset_cache& asset_cache_, audio_player& audio_player_, game_settings& game_settings_)
 	: m_engine(engine)

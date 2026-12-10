@@ -5,7 +5,10 @@
 #include "assets/asset_cache.h"
 #include "settings/game_settings.h"
 #include "audio/audio_player.h"
-#include "engine/engine.h"
+
+namespace buz{
+    class engine;
+}
 
 class scene_handler {
     public:
