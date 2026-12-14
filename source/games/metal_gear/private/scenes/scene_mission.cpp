@@ -69,6 +69,8 @@ scene_mission::scene_mission(buz::engine& engine, scene_type this_scene, scene_t
 	, m_elevator_called(false)
 	, m_elevator_arrived(false)
 	, m_audio_player(audio_player_)
+	, m_excalamtion(get_asset_cache().get_textured_model("models/exclamation_red.glb"))
+	, m_question(get_asset_cache().get_textured_model("models/question_orange.glb"))
 {
 	// DONE: change guard number to some variable or settings
 	for (size_t i = 0; i < m_level.get_guard_number(); i++)
@@ -92,6 +94,7 @@ void scene_mission::on_update(buz::engine& engine, float delta_seconds)
 
 	update_camera_controls(m_camera, input, delta_seconds);
 
+	//TODO: fix this ass ugly lineP
 	m_camera.set_desired_data(m_camera_director.get_camera_data({ m_snake.get_character().get_centre(), m_snake.get_character().get_size() }, m_level.get_collision_world().get_box_intersecting_vector(m_snake.get_character().get_centre(), 0.35f)));
 	if (input.was_key_pressed(buz::key::space)) { set_invoke_next_scene(true); }
 	if (input.was_key_pressed(buz::key::b))
@@ -182,42 +185,49 @@ void scene_mission::on_render_world(buz::engine&, buz::world_renderer_3d& world_
 
 		buz::debug_draw::line(world_3d, g.body.get_centre(), m_snake.get_character().get_centre(), { 1.f, 1.f, 0.f, 1.f });
 		buz::debug_draw::sphere(world_3d, g.body.get_centre(), g.brain.get_hearing_radius(), { 1.f, 1.f, 0.f, 1.f });
+		if(g.brain.get_state() == guard_state::alert){
+			m_excalamtion.draw_3d(world_3d, m_camera.get_view_matrix(), g.body.get_overhead());
+		}
+		if(g.brain.get_state() == guard_state::suspicious){
+			m_question.draw_3d(world_3d, m_camera.get_view_matrix(), g.body.get_overhead());
+		}
 	}
+
 }
 
-void scene_mission::on_render_screen(buz::engine& engine, buz::screen_renderer& screen)
+void scene_mission::on_render_screen(buz::engine&, buz::screen_renderer& screen)
 {
 	const buz::color text_color = { 1.0f, 1.0f, 1.0f, 0.8f };
 	screen.draw_text(get_font(), "mission scene scene", { 16.0f, 16.0f }, 12.0f, text_color);
 
-	buz::vec2 window_size = engine.get_window().get_size();
-	float char_size = 48;
-	for (guard_unit& g : m_guard_units)
-	{
-		if (g.brain.get_state() == guard_state::alert || g.brain.get_state() == guard_state::evasion)
-		{
-			// TODO: move them to a function draw_alert_mark
-			buz::vec3 point = g.body.get_centre();
-			point.y += g.body.get_size().y / 1.5f;
-			buz::vec4 spot_mark = m_camera.get_projx_matrix() * m_camera.get_view_matrix() * buz::vec4{ point, 1.f };
-			if (spot_mark.w <= 0)
-			{
-				continue;
-			}
+	// buz::vec2 window_size = engine.get_window().get_size();
+	// float char_size = 48;
+	// for (guard_unit& g : m_guard_units)
+	// {
+	// 	if (g.brain.get_state() == guard_state::alert || g.brain.get_state() == guard_state::evasion)
+	// 	{
+	// 		// TODO: move them to a function draw_alert_mark
+	// 		buz::vec3 point = g.body.get_centre();
+	// 		point.y += g.body.get_size().y / 1.5f;
+	// 		buz::vec4 spot_mark = m_camera.get_projx_matrix() * m_camera.get_view_matrix() * buz::vec4{ point, 1.f };
+	// 		if (spot_mark.w <= 0)
+	// 		{
+	// 			continue;
+	// 		}
 
-			spot_mark /= spot_mark.w;
+	// 		spot_mark /= spot_mark.w;
 
-			buz::vec2 text_pos{ game_math::remap(spot_mark.x, -1.f, 1.f, 0.f, window_size.x) - char_size / 2.f,
-				game_math::remap(spot_mark.y, -1.f, 1.f, window_size.y, 0.f) };
+	// 		buz::vec2 text_pos{ game_math::remap(spot_mark.x, -1.f, 1.f, 0.f, window_size.x) - char_size / 2.f,
+	// 			game_math::remap(spot_mark.y, -1.f, 1.f, window_size.y, 0.f) };
 
-			if (g.brain.get_state() == guard_state::alert)
-			{
-				screen.draw_text(get_font(), "!", text_pos, char_size, { 1.f, 0.f, 0.f, 1.f });
-			}
-			else
-			{
-				screen.draw_text(get_font(), "$", text_pos, char_size, { 1.f, 0.f, 0.f, 1.f });
-			}
-		}
-	}
+	// 		if (g.brain.get_state() == guard_state::alert)
+	// 		{
+	// 			screen.draw_text(get_font(), "!", text_pos, char_size, { 1.f, 0.f, 0.f, 1.f });
+	// 		}
+	// 		else
+	// 		{
+	// 			screen.draw_text(get_font(), "$", text_pos, char_size, { 1.f, 0.f, 0.f, 1.f });
+	// 		}
+	// 	}
+	// }
 }

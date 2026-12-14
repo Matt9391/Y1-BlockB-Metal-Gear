@@ -39,6 +39,7 @@ public:
     buz::vec3 get_forward() const;
     buz::vec3 get_pos() const;
     buz::vec3 get_centre() const;
+    buz::vec3 get_overhead() const;
     buz::vec3 get_size() const;
     
     void draw_3d(buz::world_renderer_3d& world_3d) const;

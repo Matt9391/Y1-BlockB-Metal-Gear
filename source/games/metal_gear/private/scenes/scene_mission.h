@@ -7,6 +7,7 @@
 #include "math/view_cone.h"
 #include "audio/audio_player.h"
 #include "camera/camera_director.h"
+#include "assets/billboard.h"
 
 class game_settings;
 
@@ -44,4 +45,6 @@ private:
 
 	audio_player& m_audio_player;
 
+	billboard m_excalamtion;
+	billboard m_question;
 };

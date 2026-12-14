@@ -115,6 +115,11 @@ buz::vec3 character::get_centre() const
 	return m_pos + buz::vec3{0.f, m_size.y / 2.f , 0.f};
 }
 
+buz::vec3 character::get_overhead() const
+{
+	return m_pos + buz::vec3{0.f, m_size.y + 0.5f, 0.f};
+}
+
 buz::vec3 character::get_size() const
 {
 	return m_size;
