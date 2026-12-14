@@ -11,7 +11,8 @@
         "stuck_time_s": 3.0,
         "grace_time_s": 1.0,
         "carrot_speed_m_s" : 9.0,
-        "search_time_s" : 5.0
+        "search_time_s" : 5.0,
+        "hearing_radius" : 5.0
     },
     "cone": {
         "view_distance_m": 3,

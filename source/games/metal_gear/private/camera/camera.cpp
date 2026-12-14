@@ -14,7 +14,7 @@ camera::camera(buz::vec2 window_size, const camera_data& camera_data_, const flo
 	, m_far_limit{ 200.f }
 	, m_transition_time_elapsed_s(0.f)
 	, m_transition_time_s(transition_time_s)
-	, m_t(0.f)
+	, m_ease(0.f)
 	, m_is_transitioning(false)
 {
 }
@@ -42,12 +42,13 @@ void camera::on_update(float dt){
 	
 	m_transition_time_elapsed_s += dt;
 	
-	m_t = m_transition_time_elapsed_s / m_transition_time_s;
+	float t = m_transition_time_elapsed_s / m_transition_time_s;
+	m_ease = 1 - (1 - t) * (1 - t);
 	
 	if(m_transition_time_elapsed_s < m_transition_time_s){
-		m_current_data.fov = std::lerp(m_previous_data.fov, m_desider_data.fov, m_t);
-		m_current_data.offset = glm::mix(m_previous_data.offset, m_desider_data.offset, m_t);
-		m_current_data.target_offset = glm::mix(m_previous_data.target_offset, m_desider_data.target_offset, m_t);
+		m_current_data.fov = std::lerp(m_previous_data.fov, m_desider_data.fov, m_ease);
+		m_current_data.offset = glm::mix(m_previous_data.offset, m_desider_data.offset, m_ease);
+		m_current_data.target_offset = glm::mix(m_previous_data.target_offset, m_desider_data.target_offset, m_ease);
 	}else{
 		m_current_data = m_desider_data;
 		m_transition_time_elapsed_s = 0.f;

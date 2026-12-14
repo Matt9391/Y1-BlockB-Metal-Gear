@@ -29,7 +29,7 @@ public:
 protected:
 	//----------------------------------------------------------
 	/// @brief Switches the debug views with the function keys.
-	void on_update(buz::engine& engine, float dt_s) override;
+	void on_update(buz::engine& engine, float dt_s) override;	
 
 	//----------------------------------------------------------
 	/// @brief Draws the harbour, the crates and the soldier.

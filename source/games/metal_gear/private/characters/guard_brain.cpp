@@ -78,6 +78,7 @@ guard_brain::guard_brain(std::vector<buz::vec3> path, const guard_settings& sett
 	, m_points_number(int(m_path.size()))
 	, m_t(0.f)
 	, m_old_length(0.f)
+	, m_hearing_radius(settings.hearing_radius)
 {
 	if (m_path.size() < 2)
 	{
@@ -151,6 +152,11 @@ bool guard_brain::is_snake_in_sight() const
 {
 	return m_is_snake_in_sight;
 }
+
+float guard_brain::get_hearing_radius() const{
+	return m_hearing_radius;
+}
+
 
 //TODO: remove this unused function at some point
 void guard_brain::advance_if_arrived(const buz::vec3 guard_feet_pos, float dt)
@@ -268,7 +274,7 @@ void guard_brain::look_for_snake(const buz::vec3 guard_feet_pos, float dt)
 		return;
 	}
 
-	if (game_math::flat_distance(guard_feet_pos, m_target) < m_arrival_radius)
+	if (game_math::flat_distance(guard_feet_pos, m_target) < m_arrival_radius || game_math::flat_distance(guard_feet_pos, m_target) > m_hearing_radius)
 	{
 		set_state(guard_state::patrol);
 		m_target = guard_feet_pos;

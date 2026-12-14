@@ -11,6 +11,12 @@ namespace game_math
     /// @return to - from, with y=0 
     buz::vec3 flat_vector_to(const buz::vec3& from, const buz::vec3& to); 
 
+    /// @brief return a vector that points from start to end
+    /// @param from start
+    /// @param to end
+    /// @return to - from, with y=0 
+    buz::vec3 vector_to(const buz::vec3& from, const buz::vec3& to); 
+
     /// @brief check if a point is inside a view cone
     /// @param apex apex of the view cone, where it starts
     /// @param forward which direction is the forward of the view cone starting from its `apex`
@@ -38,6 +44,17 @@ namespace game_math
     /// @param b buz::vec3
     /// @return  float value of the distance square
     float flat_distance_square(const buz::vec3& a, const buz::vec3& b);
+    
+    /// @brief return the distance from a to b 
+    /// @param a buz::vec3
+    /// @param b buz::vec3
+    /// @return  float value of the distance
+    float distance(const buz::vec3& a, const buz::vec3& b);
+    /// @brief return the distance squared from a to b 
+    /// @param a buz::vec3
+    /// @param b buz::vec3
+    /// @return  float value of the distance square
+    float distance_square(const buz::vec3& a, const buz::vec3& b);
 
 
     buz::vec3 vec3_catmull_spline(const buz::vec3& p_0,const buz::vec3& p_1,const buz::vec3& p_2,const buz::vec3& p_3, float t);

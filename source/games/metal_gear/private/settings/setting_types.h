@@ -16,6 +16,7 @@ struct guard_settings{
     float grace_time_s;
     float carrot_speed_m_s;
     float search_time_s;
+    float hearing_radius;
 };
 
 struct cone_settings{

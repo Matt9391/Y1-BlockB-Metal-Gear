@@ -32,6 +32,7 @@ std::string_view audio_player::get_audio_name(audio_file f)
 	const auto index = static_cast<std::size_t>(f);
     
 	if (index >= m_audio_files.size())
+	
 	{
         buz::log::error("You looked for an audio file integer {} but the size of the array is just {}", index, m_audio_files.size());
         return "";

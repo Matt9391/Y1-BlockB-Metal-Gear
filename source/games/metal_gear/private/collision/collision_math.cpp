@@ -9,6 +9,7 @@ namespace collision_math{
     bool collision_disabled = false;
     const float k_epsilon = 0.0001f;
 
+    //TODO: pass by const reference 
     buz::vec3 aabb_overlap(buz::vec3 a_centre, buz::vec3 a_size, buz::vec3 b_centre, buz::vec3 b_size){
 
         buz::vec3 overlap{0.f, 0.f, 0.f};
@@ -90,7 +91,7 @@ namespace collision_math{
 
         return centre;
     }
-
+//TODO:  make them near_far_planes maybe
     struct near_far{
         float near{0.f};
         float far{0.f};

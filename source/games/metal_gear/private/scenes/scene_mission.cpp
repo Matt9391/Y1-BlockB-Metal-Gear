@@ -12,7 +12,7 @@
 
 namespace
 {
-	//TODO: review changes since I vibe-coded this, they are not hard but boring to do, review and improve/remove.
+	// TODO: review changes since I vibe-coded this, they are not hard but boring to do, review and improve/remove.
 	void update_camera_controls(camera& cam, const buz::input& input, float delta_seconds)
 	{
 		const float orbit_speed = buz::radians(90.f) * delta_seconds;
@@ -42,7 +42,10 @@ namespace
 		if (input.is_key_down(buz::key::m)) { delta.z -= offset_speed; }
 
 		if (target_mode) { cam.add_target_offset(delta); }
-		else { cam.add_offset(delta); }
+		else
+		{
+			cam.add_offset(delta);
+		}
 
 		if (input.was_key_pressed(buz::key::h))
 		{
@@ -56,13 +59,13 @@ namespace
 
 scene_mission::scene_mission(buz::engine& engine, scene_type this_scene, scene_type next_scene, asset_cache& asset_cache_, audio_player& audio_player_, const game_settings& settings)
 	: scene(this_scene, next_scene, asset_cache_)
-	, m_camera(engine.get_window().get_size(),settings.get_camera().zone_set[0],settings.get_camera().transition_time_s) // DONE: camera offset array in the JSON
+	, m_camera(engine.get_window().get_size(), settings.get_camera().zone_set[0], settings.get_camera().transition_time_s) // DONE: camera offset array in the JSON
 	, m_level(get_asset_cache().get_textured_model("models/dock_v15.glb"), settings.get_world().step_height_m)
 	, m_snake(get_asset_cache().get_textured_model("models/soldier.glb"), m_level.get_snake_spawn_pos(), settings.get_snake(), settings.get_world().fall_speed_m_per_s)
 	, m_camera_director(m_level.get_camera_zones(), settings.get_camera().zone_set)
 	, m_view_cone(settings.get_cone().view_distance_m, settings.get_cone().cone_full_angle_deg, std::cos(buz::radians(settings.get_cone().cone_full_angle_deg / 2.f)))
 	, m_elevator_call_time_elasped_s(0.f)
-	, m_elevator_call_time_s(settings.get_world().elevator_call_time_s) //DONE: move this to settings
+	, m_elevator_call_time_s(settings.get_world().elevator_call_time_s) // DONE: move this to settings
 	, m_elevator_called(false)
 	, m_elevator_arrived(false)
 	, m_audio_player(audio_player_)
@@ -73,12 +76,11 @@ scene_mission::scene_mission(buz::engine& engine, scene_type this_scene, scene_t
 		m_guard_units.emplace_back(
 			guard_brain(m_level.get_path(i), settings.get_guard()),
 			character(
-				get_asset_cache().get_textured_model("models/soldier.glb"),	
+				get_asset_cache().get_textured_model("models/soldier.glb"),
 				m_level.get_path(i).at(0),
 				settings.get_guard().turn_speed_deg_per_s,
 				settings.get_guard().walk_speed_m_per_s,
-				settings.get_world().fall_speed_m_per_s
-			));
+				settings.get_world().fall_speed_m_per_s));
 	}
 
 	m_audio_player.play_music(audio_file::main_theme);
@@ -89,8 +91,8 @@ void scene_mission::on_update(buz::engine& engine, float delta_seconds)
 	const buz::input& input = engine.get_input();
 
 	update_camera_controls(m_camera, input, delta_seconds);
-	
-	m_camera.set_desired_data(m_camera_director.get_camera_zone_data({m_snake.get_character().get_centre(), m_snake.get_character().get_size()}));
+
+	m_camera.set_desired_data(m_camera_director.get_camera_zone_data({ m_snake.get_character().get_centre(), m_snake.get_character().get_size() }));
 	if (input.was_key_pressed(buz::key::space)) { set_invoke_next_scene(true); }
 	if (input.was_key_pressed(buz::key::b))
 	{
@@ -99,8 +101,8 @@ void scene_mission::on_update(buz::engine& engine, float delta_seconds)
 	}
 	m_camera.on_update(delta_seconds);
 
-	const buz::vec3 player_direction = player_control::compute_direction(input, m_camera.get_forward(), m_camera.get_right());
-	m_snake.on_update(delta_seconds, player_direction, m_level.get_collision_world());
+	const buz::vec3 snake_direction = player_control::compute_direction(input, m_camera.get_forward(), m_camera.get_right());
+	m_snake.on_update(delta_seconds, snake_direction, m_level.get_collision_world());
 
 	for (guard_unit& g : m_guard_units)
 	{
@@ -108,53 +110,42 @@ void scene_mission::on_update(buz::engine& engine, float delta_seconds)
 		bool snake_in_sight = !m_level.get_collision_world().vector_intersect_boxes(g.body.get_centre(), m_snake.get_character().get_centre());
 
 		buz::vec3 hear_pos = g.body.get_pos();
-		if(input.was_key_pressed(buz::key::j)) { 
+		if (input.was_key_pressed(buz::key::j))
+		{
 			hear_pos = m_snake.get_character().get_pos();
 		}
 
-		perception p{.sees_snake = snake_detected && snake_in_sight, .snake_feet_pos = m_snake.get_character().get_pos(), .hear_snake = input.was_key_pressed(buz::key::j), .last_heard_snake_pos = hear_pos, .path_points = m_level.get_paths_points()};
+		perception p{ .sees_snake = snake_detected && snake_in_sight,
+			 .snake_feet_pos = m_snake.get_character().get_pos(), 
+			 .hear_snake = input.was_key_pressed(buz::key::j), 
+			 .last_heard_snake_pos = hear_pos, .path_points = m_level.get_paths_points() };
 		g.brain.on_update(delta_seconds, g.body.get_pos(), p);
 
 		const buz::vec3 guard_direction = g.brain.compute_direction(g.body.get_pos());
 		g.body.on_update(delta_seconds, guard_direction, m_level.get_collision_world());
 
-		if(g.brain.get_state() == guard_state::alert && 
-		   collision_math::aabb_is_overlapping(collision_math::aabb_overlap(m_snake.get_character().get_centre(), 
-																			m_snake.get_character().get_size(),
-																			g.body.get_centre(),
-																			g.body.get_size()
-																			)
-											)
-		){
+		if (g.brain.get_state() == guard_state::alert && collision_math::aabb_is_overlapping(collision_math::aabb_overlap(m_snake.get_character().get_centre(), m_snake.get_character().get_size(), g.body.get_centre(), g.body.get_size())))
+		{
 			set_next_scene_type(scene_type::game_over);
 			set_invoke_next_scene(true);
-		
 		}
 	}
 
-	if (input.was_key_pressed(buz::key::e) && 
-		collision_math::aabb_is_overlapping(collision_math::aabb_overlap(m_snake.get_character().get_centre(), 
-																			m_snake.get_character().get_size(),
-																			m_level.get_elevator_trigger_box().centre,
-																			m_level.get_elevator_trigger_box().size
-																		)))
+	if (input.was_key_pressed(buz::key::e) && collision_math::aabb_is_overlapping(collision_math::aabb_overlap(m_snake.get_character().get_centre(), m_snake.get_character().get_size(), m_level.get_elevator_trigger_box().centre, m_level.get_elevator_trigger_box().size)))
 	{
 		m_elevator_called = true;
 	}
 
-	if(m_elevator_called){
+	if (m_elevator_called)
+	{
 		m_elevator_call_time_elasped_s += delta_seconds;
-		if(m_elevator_call_time_elasped_s > m_elevator_call_time_s){
+		if (m_elevator_call_time_elasped_s > m_elevator_call_time_s)
+		{
 			m_elevator_arrived = true;
 		}
 	}
 
-	if (m_elevator_arrived &&
-		collision_math::aabb_is_overlapping(collision_math::aabb_overlap(m_snake.get_character().get_centre(), 
-																			m_snake.get_character().get_size(),
-																			m_level.get_elevator_floor_box().centre,
-																			m_level.get_elevator_floor_box().size
-																		)))
+	if (m_elevator_arrived && collision_math::aabb_is_overlapping(collision_math::aabb_overlap(m_snake.get_character().get_centre(), m_snake.get_character().get_size(), m_level.get_elevator_floor_box().centre, m_level.get_elevator_floor_box().size)))
 	{
 		set_next_scene_type(scene_type::game_complete);
 		set_invoke_next_scene(true);
@@ -189,10 +180,8 @@ void scene_mission::on_render_world(buz::engine&, buz::world_renderer_3d& world_
 			buz::radians(m_view_cone.cone_full_angle_deg / 2.f),
 			cone_color);
 
-		buz::debug_draw::line(world_3d, g.body.get_centre(), m_snake.get_character().get_centre(), {1.f, 1.f, 0.f, 1.f});
-		
-		
-
+		buz::debug_draw::line(world_3d, g.body.get_centre(), m_snake.get_character().get_centre(), { 1.f, 1.f, 0.f, 1.f });
+		buz::debug_draw::sphere(world_3d, g.body.get_centre(), g.brain.get_hearing_radius(), { 1.f, 1.f, 0.f, 1.f });
 	}
 }
 
@@ -205,7 +194,7 @@ void scene_mission::on_render_screen(buz::engine& engine, buz::screen_renderer& 
 	float char_size = 48;
 	for (guard_unit& g : m_guard_units)
 	{
-		if (g.brain.get_state() == guard_state::alert ||g.brain.get_state() == guard_state::evasion)
+		if (g.brain.get_state() == guard_state::alert || g.brain.get_state() == guard_state::evasion)
 		{
 			// TODO: move them to a function draw_alert_mark
 			buz::vec3 point = g.body.get_centre();
@@ -220,13 +209,14 @@ void scene_mission::on_render_screen(buz::engine& engine, buz::screen_renderer& 
 
 			buz::vec2 text_pos{ game_math::remap(spot_mark.x, -1.f, 1.f, 0.f, window_size.x) - char_size / 2.f,
 				game_math::remap(spot_mark.y, -1.f, 1.f, window_size.y, 0.f) };
-			
-			if(g.brain.get_state() == guard_state::alert){
-				screen.draw_text(get_font(), "!", text_pos, char_size, { 1.f, 0.f, 0.f, 1.f });
-				
-			}else{
-				screen.draw_text(get_font(), "$", text_pos, char_size, { 1.f, 0.f, 0.f, 1.f });
 
+			if (g.brain.get_state() == guard_state::alert)
+			{
+				screen.draw_text(get_font(), "!", text_pos, char_size, { 1.f, 0.f, 0.f, 1.f });
+			}
+			else
+			{
+				screen.draw_text(get_font(), "$", text_pos, char_size, { 1.f, 0.f, 0.f, 1.f });
 			}
 		}
 	}

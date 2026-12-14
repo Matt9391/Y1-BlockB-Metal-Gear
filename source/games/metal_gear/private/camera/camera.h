@@ -48,7 +48,7 @@ private:
 
     float m_transition_time_elapsed_s;
     const float m_transition_time_s;
-    float m_t;
+    float m_ease;
 
     bool m_is_transitioning;
 };

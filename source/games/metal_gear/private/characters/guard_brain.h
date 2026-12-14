@@ -42,6 +42,7 @@ public:
     guard_state get_state() const;  
 
     bool is_snake_in_sight() const;
+    float get_hearing_radius() const;
 
 private:
     void update_patrolling(const buz::vec3& guard_feet_pos, float dt);
@@ -79,4 +80,5 @@ private:
     float m_t;
 
     float m_old_length;
+    float m_hearing_radius;
 };  
