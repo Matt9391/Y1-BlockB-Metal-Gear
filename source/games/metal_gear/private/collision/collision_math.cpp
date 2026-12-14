@@ -118,9 +118,7 @@ namespace collision_math{
             return nf;
         }
 
-    bool vector_intersect_box(buz::vec3 origin, buz::vec3 end, const collider::box& box){
-
-        
+    bool vector_intersect_box(buz::vec3 origin, buz::vec3 end, const collider::box& box){        
 
         near_far nf_x = get_near_far_per_axis(0, origin, end, box);
         if(std::isnan(nf_x.near)) return false;

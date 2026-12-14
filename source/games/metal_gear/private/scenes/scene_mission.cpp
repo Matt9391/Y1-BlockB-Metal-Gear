@@ -62,7 +62,7 @@ scene_mission::scene_mission(buz::engine& engine, scene_type this_scene, scene_t
 	, m_camera(engine.get_window().get_size(), settings.get_camera().zone_set[0], settings.get_camera().transition_time_s) // DONE: camera offset array in the JSON
 	, m_level(get_asset_cache().get_textured_model("models/dock_v15.glb"), settings.get_world().step_height_m)
 	, m_snake(get_asset_cache().get_textured_model("models/soldier.glb"), m_level.get_snake_spawn_pos(), settings.get_snake(), settings.get_world().fall_speed_m_per_s)
-	, m_camera_director(m_level.get_camera_zones(), settings.get_camera().zone_set)
+	, m_camera_director(m_level.get_camera_zones(), settings.get_camera().zone_set, settings.get_camera().lean_set)
 	, m_view_cone(settings.get_cone().view_distance_m, settings.get_cone().cone_full_angle_deg, std::cos(buz::radians(settings.get_cone().cone_full_angle_deg / 2.f)))
 	, m_elevator_call_time_elasped_s(0.f)
 	, m_elevator_call_time_s(settings.get_world().elevator_call_time_s) // DONE: move this to settings
@@ -92,7 +92,7 @@ void scene_mission::on_update(buz::engine& engine, float delta_seconds)
 
 	update_camera_controls(m_camera, input, delta_seconds);
 
-	m_camera.set_desired_data(m_camera_director.get_camera_zone_data({ m_snake.get_character().get_centre(), m_snake.get_character().get_size() }));
+	m_camera.set_desired_data(m_camera_director.get_camera_data({ m_snake.get_character().get_centre(), m_snake.get_character().get_size() }, m_level.get_collision_world().get_box_intersecting_vector(m_snake.get_character().get_centre(), 0.35f)));
 	if (input.was_key_pressed(buz::key::space)) { set_invoke_next_scene(true); }
 	if (input.was_key_pressed(buz::key::b))
 	{

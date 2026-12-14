@@ -10,9 +10,9 @@
         "idle_time_s": 2.2,
         "stuck_time_s": 3.0,
         "grace_time_s": 1.0,
-        "carrot_speed_m_s" : 9.0,
-        "search_time_s" : 5.0,
-        "hearing_radius" : 5.0
+        "carrot_speed_m_s": 9.0,
+        "search_time_s": 5.0,
+        "hearing_radius": 5.0
     },
     "cone": {
         "view_distance_m": 3,
@@ -21,13 +21,13 @@
     "world": {
         "fall_speed_m_per_s": 10,
         "step_height_m": 0.5,
-        "elevator_call_time_s" : 3.0
+        "elevator_call_time_s": 3.0
     },
     "camera": {
-        "transition_time_s" : 0.4,
-        "zone_set" : [
+        "transition_time_s": 0.4,
+        "zone_set": [
             {
-                "name" : "camera_zone_default",
+                "name": "camera_zone_default",
                 "fov": 51.65935,
                 "offset": [
                     -0.00088117365,
@@ -41,7 +41,7 @@
                 ]
             },
             {
-                "name" : "camera_zone_forklift",
+                "name": "camera_zone_forklift",
                 "fov": 20,
                 "offset": [
                     1.25,
@@ -56,74 +56,117 @@
             }
         ],
         "lean_set": [
-            {   
-                "name" : "idk_yet",
-                "fov": 56.98,
-                "offset": [
-                    0.47,
-                    0.72,
-                    7.98
-                ],
-                "target_offset": [
-                    1.09,
-                    0.82,
-                    -4.78
-                ]
-            },
             {
-                "name" : "idk_yet",
-                "fov": 56.98,
+                "name": "z_neg_lean_left_edge",
+                "fov": 72.15,
                 "offset": [
-                    -0.31,
-                    0.72,
-                    7.99
+                    0.32,
+                    0.66,
+                    7.14
                 ],
                 "target_offset": [
-                    -0.78,
-                    0.82,
-                    -4.78
-                ]
-            },
-            {
-                "name" : "idk_yet",
-                "fov": 68.06,
-                "offset": [
-                    -7.95,
-                    0.72,
-                    0.84
-                ],
-                "target_offset": [
-                    6.21,
+                    0.57,
                     0.39,
-                    0.17
+                    -5.22
                 ]
             },
             {
-                "name" : "idk_yet",
-                "fov": 70.57,
+                "name": "z_neg_lean_right_edge",
+                "fov": 72.15,
                 "offset": [
-                    2.51,
-                    0.23,
-                    -0.29
+                    -0.38,
+                    0.66,
+                    7.14
                 ],
                 "target_offset": [
-                    -0.77,
-                    0.93,
-                    -0.89
+                    -0.65,
+                    0.34,
+                    -5.22
                 ]
             },
             {
-                "name" : "idk_yet",
-                "fov": 70.57,
+                "name": "z_pos_lean_right_edge",
+
+                "fov": 72.15,
                 "offset": [
-                    2.48,
-                    0.23,
-                    0.52
+                    -0.56,
+                    0.66,
+                    -7.13
                 ],
                 "target_offset": [
                     -0.47,
-                    0.92,
-                    1.11
+                    0.42,
+                    4.80
+                ]
+            },
+            {
+                "name": "z_pos_lean_left_edge",
+                "fov": 72.15,
+                "offset": [
+                    0.37,
+                    0.66,
+                    -7.32
+                ],
+                "target_offset": [
+                    1.27,
+                    0.42,
+                    4.80
+                ]
+            },
+            {
+                "name": "x_neg_lean_left_edge",
+                "fov": 51.66,
+                "offset": [
+                    8.46,
+                    0.66,
+                    1.81
+                ],
+                "target_offset": [
+                    -4.76,
+                    0.45,
+                    -0.13
+                ]
+            },
+            {
+                "name": "x_neg_lean_right_edge",
+                "fov": 64.23,
+                "offset": [
+                    7.26,
+                    0.81,
+                    -0.88
+                ],
+                "target_offset": [
+                    -4.20,
+                    0.41,
+                    -0.84
+                ]
+            },
+            {
+                "name": "x_pos_lean_right_edge",
+                "fov": 78.32,
+                "offset": [
+                    -7.00,
+                    1.50,
+                    -0.59
+                ],
+                "target_offset": [
+                    5.17,
+                    0.03,
+                    -0.69
+                ]
+            },
+            {
+                "name": "x_pos_lean_left_edge",
+                "fov": 78.32,
+                "offset": [
+                    -6.96,
+                    1.27,
+                    1.20
+                ],
+                "target_offset": [
+                    5.17,
+                    0.03,
+                    -0.12
                 ]
             }
         ]

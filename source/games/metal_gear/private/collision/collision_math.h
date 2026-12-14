@@ -3,10 +3,16 @@
 #include <vector>
 #include "core/math.h"
 #include "collider.h"
-
+#include "utils/utl.h"
 
 namespace collision_math{
     extern bool collision_disabled; //to remove
+
+    struct box_and_dir{
+        collider::box b;
+        utl::world_dir dir;
+    };
+
 
     /// @brief computes the AABB overlap on 2 boxes
     /// @param a_centre 

@@ -24,3 +24,36 @@ bool collision_world::vector_intersect_boxes(buz::vec3 origin, buz::vec3 end) co
 	}
 	return false;
 }
+
+const collision_math::box_and_dir collision_world::get_box_intersecting_vector(const buz::vec3& centre, float vector_length) const{
+	buz::vec3 fwd{centre + buz::vec3{0.f, 0.f, vector_length}};
+	buz::vec3 bwd{centre - buz::vec3{0.f, 0.f, vector_length}};
+	buz::vec3 right{centre + buz::vec3{vector_length, 0.f, 0.f}};
+	buz::vec3 left{centre - buz::vec3{vector_length, 0.f, 0.f}};
+
+	for(const collider::box& b : m_boxes){
+		if(collision_math::vector_intersect_box(centre, fwd, b)){
+			return collision_math::box_and_dir{
+				b, utl::world_dir::pos_z
+			};
+		}
+		if(collision_math::vector_intersect_box(centre, bwd, b)){
+			return collision_math::box_and_dir{
+				b, utl::world_dir::neg_z
+			};
+		}
+		if(collision_math::vector_intersect_box(centre, left, b)){
+			return collision_math::box_and_dir{
+				b, utl::world_dir::neg_x
+			};
+		}
+		if(collision_math::vector_intersect_box(centre, right, b)){
+			return collision_math::box_and_dir{
+				b, utl::world_dir::pos_x
+			};
+		}
+
+	}
+	return collision_math::box_and_dir{.b{.centre = {0.f, 0.f,0.f}, .size = {0.f, 0.f,0.f}}, .dir = utl::world_dir::null_dir};
+
+}

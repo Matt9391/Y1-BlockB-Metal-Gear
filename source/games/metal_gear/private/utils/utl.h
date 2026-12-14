@@ -19,4 +19,12 @@ namespace utl
         y,
         z
     };
+
+    enum class world_dir{
+        pos_z,
+        neg_z,
+        pos_x,
+        neg_x,
+        null_dir
+    };
 } // namespace utl
