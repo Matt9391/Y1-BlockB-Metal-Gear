@@ -11,6 +11,8 @@
 namespace
 {
 	const std::string_view k_collision_node_name = "col_";
+	const std::string_view k_collision_vertical_node_name = "col_crate";
+	const std::string_view k_collision_vertical_2_node_name = "col_wall";
 	const std::string_view k_path_node_name = "path_";
 	const std::string_view k_snake_spawn_pos_name = "spawn_pos";
 	const std::string_view k_elevator_trigger_pos_name = "trigger_elevator";
@@ -28,6 +30,21 @@ namespace
 		{
 			// DONE change "col_" with some k costant so you dont have 2 failure point in the code (here and draw)
 			if (node.name.starts_with(k_collision_node_name))
+			{
+				boxes.emplace_back(utl::create_box(node));	
+			}
+		}
+
+		return boxes;
+	}
+
+	std::vector<collider::box> create_vertical_boxes(const buz::model& map_model)
+	{
+		std::vector<collider::box> boxes;
+		for (const auto& node : map_model.nodes)
+		{
+			// DONE change "col_" with some k costant so you dont have 2 failure point in the code (here and draw)
+			if (node.name.starts_with(k_collision_vertical_node_name) || node.name.starts_with(k_collision_vertical_2_node_name))
 			{
 				boxes.emplace_back(utl::create_box(node));	
 			}
@@ -111,7 +128,7 @@ namespace
 
 level::level(const textured_model& map, const float step_height_m)
 	: m_map(map)
-	, m_collision_world(std::move(create_boxes(m_map.model)), step_height_m)
+	, m_collision_world(std::move(create_boxes(m_map.model)),std::move(create_vertical_boxes(m_map.model)), step_height_m)
 	, m_guard_paths(std::move(create_paths(m_map.model)))
 	, m_snake_spawn_pos(get_node(k_snake_spawn_pos_name).local_transform.translation)
 	, m_elevator_trigger_box(utl::create_box(get_node(k_elevator_trigger_pos_name)))

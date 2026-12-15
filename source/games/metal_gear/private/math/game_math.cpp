@@ -48,6 +48,11 @@ namespace game_math
 		return out_min + (value - in_min) / (in_max - in_min) * (out_max - out_min);
 	}
 
+    buz::vec2 remap_2d(const buz::vec2& value,const buz::vec2 in_min,const buz::vec2 in_max,const buz::vec2 out_min,const buz::vec2 out_max){
+		return buz::vec2{ out_min.x + (value.x - in_min.x) / (in_max.x - in_min.x) * (out_max.x - out_min.x),
+						 out_min.y + (value.y - in_min.y) / (in_max.y - in_min.y) * (out_max.y - out_min.y)};
+	}
+
 	float flat_distance(const buz::vec3& a, const buz::vec3& b)
 	{
 		buz::vec3 from_to = flat_vector_to(a, b);

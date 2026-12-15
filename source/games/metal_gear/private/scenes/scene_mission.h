@@ -8,6 +8,8 @@
 #include "audio/audio_player.h"
 #include "camera/camera_director.h"
 #include "assets/billboard.h"
+#include "world/world_2d.h"
+#include "radar/radar.h"
 
 class game_settings;
 
@@ -47,4 +49,8 @@ private:
 
 	billboard m_excalamtion;
 	billboard m_question;
+
+	world_2d m_world_2d;
+
+	radar::radar_data m_radar_data;
 };

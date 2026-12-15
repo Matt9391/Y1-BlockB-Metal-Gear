@@ -34,6 +34,15 @@ namespace game_math
     /// @return flaot return mapped value
     float remap(float value,float in_min,float in_max,float out_min,float out_max);
 
+    /// @brief remap a 2d vector from a min/max to another min/max
+    /// @param value vector to map
+    /// @param in_min starting min
+    /// @param in_max starting max
+    /// @param out_min ending min
+    /// @param out_max ending max
+    /// @return vec2 return mapped value
+    buz::vec2 remap_2d(const buz::vec2& value,const buz::vec2 in_min,const buz::vec2 in_max,const buz::vec2 out_min,const buz::vec2 out_max);
+
     /// @brief return the distance from a to b after zeroing the y difference 
     /// @param a buz::vec3
     /// @param b buz::vec3

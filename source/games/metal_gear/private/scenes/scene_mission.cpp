@@ -71,6 +71,8 @@ scene_mission::scene_mission(buz::engine& engine, scene_type this_scene, scene_t
 	, m_audio_player(audio_player_)
 	, m_excalamtion(get_asset_cache().get_textured_model("models/exclamation_red.glb"))
 	, m_question(get_asset_cache().get_textured_model("models/question_orange.glb"))
+	//TODO: MOVE the world origin and world size in blender with an empty. move origin and size in the settings radar
+	, m_radar_data{.origin{1100.f, 50.f}, .size{200, 200}, .world_origin{-10.f, -29.f}, .world_size{ buz::vec2{8.f, 3.f} - buz::vec2{-10.f, -29.f}}}
 {
 	// DONE: change guard number to some variable or settings
 	for (size_t i = 0; i < m_level.get_guard_number(); i++)
@@ -86,16 +88,24 @@ scene_mission::scene_mission(buz::engine& engine, scene_type this_scene, scene_t
 	}
 
 	m_audio_player.play_music(audio_file::main_theme);
+
+	m_world_2d.reset_static_world();
+
+	for(const collider::box& b : m_level.get_collision_world().get_vertical_boxes()){
+		m_world_2d.add_rect(b.centre, b.size);
+	}
 }
 
 void scene_mission::on_update(buz::engine& engine, float delta_seconds)
-{
+{	
+	m_world_2d.reset_dynamic_world();
+
 	const buz::input& input = engine.get_input();
 
 	update_camera_controls(m_camera, input, delta_seconds);
 
-	//TODO: fix this ass ugly lineP
-	m_camera.set_desired_data(m_camera_director.get_camera_data({ m_snake.get_character().get_centre(), m_snake.get_character().get_size() }, m_level.get_collision_world().get_box_intersecting_vector(m_snake.get_character().get_centre(), 0.35f)));
+	//TODO: fix this ass ugly lineP and add key toggle
+	m_camera.set_desired_data(m_camera_director.get_camera_data({ m_snake.get_character().get_centre(), m_snake.get_character().get_size() }, m_level.get_collision_world().get_box_intersecting_vector(m_snake.get_character().get_centre(), 0.4f)));
 	if (input.was_key_pressed(buz::key::space)) { set_invoke_next_scene(true); }
 	if (input.was_key_pressed(buz::key::b))
 	{
@@ -106,6 +116,9 @@ void scene_mission::on_update(buz::engine& engine, float delta_seconds)
 
 	const buz::vec3 snake_direction = player_control::compute_direction(input, m_camera.get_forward(), m_camera.get_right());
 	m_snake.on_update(delta_seconds, snake_direction, m_level.get_collision_world());
+
+	m_world_2d.set_focus_dot(m_snake.get_character().get_pos());
+	buz::log::info("x: {} , z: {}", m_snake.get_character().get_pos().x, m_snake.get_character().get_pos().z);
 
 	for (guard_unit& g : m_guard_units)
 	{
@@ -132,6 +145,9 @@ void scene_mission::on_update(buz::engine& engine, float delta_seconds)
 			set_next_scene_type(scene_type::game_over);
 			set_invoke_next_scene(true);
 		}
+
+		m_world_2d.add_dot(g.body.get_pos());
+		m_world_2d.add_cone(g.body.get_pos(), g.body.get_forward(), m_view_cone.view_distance_m, m_view_cone.cone_full_angle_deg);
 	}
 
 	if (input.was_key_pressed(buz::key::e) && collision_math::aabb_is_overlapping(collision_math::aabb_overlap(m_snake.get_character().get_centre(), m_snake.get_character().get_size(), m_level.get_elevator_trigger_box().centre, m_level.get_elevator_trigger_box().size)))
@@ -200,6 +216,8 @@ void scene_mission::on_render_screen(buz::engine&, buz::screen_renderer& screen)
 	const buz::color text_color = { 1.0f, 1.0f, 1.0f, 0.8f };
 	screen.draw_text(get_font(), "mission scene scene", { 16.0f, 16.0f }, 12.0f, text_color);
 
+	radar::draw(screen, m_radar_data, m_world_2d);
+	
 	// buz::vec2 window_size = engine.get_window().get_size();
 	// float char_size = 48;
 	// for (guard_unit& g : m_guard_units)
