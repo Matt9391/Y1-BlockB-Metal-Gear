@@ -25,7 +25,7 @@ namespace
 	}
 }
 
-character::character(const textured_model& textured_model, buz::vec3 pos, float turn_speed_deg_per_s, float walk_speed_m_per_s, const float fall_speed_m_per_s)
+character::character(const textured_model& textured_model, buz::vec3 pos, float turn_speed_deg_per_s, float walk_speed_m_per_s, const float fall_speed_m_per_s,  const collision_world& world)
 	: m_yaw_degrees{ 0 }
 	, m_yaw_turn_speed_deg_per_s{ turn_speed_deg_per_s }
 	, m_walk_speed_m_per_s(walk_speed_m_per_s)
@@ -34,12 +34,13 @@ character::character(const textured_model& textured_model, buz::vec3 pos, float 
 	, m_size(k_character_collider_size)
 	, m_textured_model(textured_model)
 	, m_animator(m_textured_model.model.get_rest_pose())
+	,  m_collision_world(world)
 {
 	m_animator.set_animation(m_textured_model.model.find_clip("walk"));
 }
 
 
-void character::on_update(float dt, const buz::vec3& dir, const collision_world& world)
+void character::on_update(float dt, const buz::vec3& dir)
 {
 	buz::vec3 displacement = dir * dt * m_walk_speed_m_per_s;
 	displacement.y += -m_fall_speed_m_per_s * dt;
@@ -51,7 +52,7 @@ void character::on_update(float dt, const buz::vec3& dir, const collision_world&
 	}
 
 	turn_toward(dir, dt);
-	move(displacement, world);
+	move(displacement);
 
 	m_animator.play_animation(dt);
 }
@@ -92,9 +93,9 @@ void character::set_animation(const animations& animation){
 }
 
 
-void character::move(buz::vec3 displacement, const collision_world& world){
+void character::move(buz::vec3 displacement){
 	collider::box box = {get_centre(), m_size};
-	buz::vec3 new_centre = world.resolve_move(box, displacement);
+	buz::vec3 new_centre = m_collision_world.resolve_move(box, displacement);
 
 	m_pos = new_centre - buz::vec3{0.f, m_size.y / 2.f, 0.f};
 }
@@ -163,6 +164,6 @@ void character::draw_3d(buz::world_renderer_3d& world_3d) const
 			world_3d.draw(*m_textured_model.model.nodes[i].shape, m_textured_model.model.nodes[i].look, model_m4s[i]);
 		}
 	}
-
+	//todo: change to color
 	buz::debug_draw::box(world_3d, buz::aabb_from_center_size(get_centre(), m_size), { 0.f, 1.f, 0.f });
 }

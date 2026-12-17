@@ -25,7 +25,7 @@ class collision_world;
 class character{
 public:
 
-    character(const textured_model& textured_model, buz::vec3 pos, float turn_speed_deg_per_s, float walk_speed_m_per_s, const float fall_speed_m_per_s);
+    character(const textured_model& textured_model, buz::vec3 pos, float turn_speed_deg_per_s, float walk_speed_m_per_s, const float fall_speed_m_per_s, const collision_world& world);
     ~character() = default;
 
     //DONE: remove private behaviour from public access
@@ -34,7 +34,7 @@ public:
 	/// @param dt delta time seconds
 	/// @param dir direction of movment (normalized)
 	/// @param world store the boxes for collision
-	void on_update(float dt, const buz::vec3& dir, const collision_world& world);
+	void on_update(float dt, const buz::vec3& dir);
     
     buz::vec3 get_forward() const;
     buz::vec3 get_pos() const;
@@ -49,7 +49,7 @@ private:
     
     void set_animation(const animations& animation);
     void turn_toward(buz::vec3 intent, float dt);
-    void move(buz::vec3 displacement, const collision_world& world);
+    void move(buz::vec3 displacement);
     
     float m_yaw_degrees{0};
     float m_yaw_turn_speed_deg_per_s{1.f};
@@ -63,4 +63,6 @@ private:
 	std::array<std::string, static_cast<std::size_t>(animations::count)> m_animation_names{"idle", "walk"};
 
     animator m_animator;
+
+    const collision_world& m_collision_world;
 };

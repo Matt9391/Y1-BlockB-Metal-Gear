@@ -15,10 +15,10 @@ class collision_world;
 class snake
 {
 public:
-	snake(const textured_model& textured_model, const buz::vec3& spawn_pos, const snake_settings& settings, const float fall_speed_m_per_s);
+	snake(const textured_model& textured_model, const buz::vec3& spawn_pos, const snake_settings& settings, const float fall_speed_m_per_s, const collision_world& world);
 	~snake() = default;
 
-	void on_update(float dt, const buz::vec3& dir, const collision_world& world);
+	void on_update(float dt, const buz::vec3& dir);
 
 	const character& get_character() const;
 
