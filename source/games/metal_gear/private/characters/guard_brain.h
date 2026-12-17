@@ -80,4 +80,5 @@ private:
 
     float m_old_length;
     float m_hearing_radius;
+    float m_gate_distance;
 };  

@@ -79,6 +79,7 @@ guard_brain::guard_brain(std::vector<buz::vec3> path, const guard_settings& sett
 	, m_t(0.f)
 	, m_old_length(0.f)
 	, m_hearing_radius(settings.hearing_radius)
+	, m_gate_distance(settings.gate_distance)
 {
 	if (m_path.size() < 2)
 	{
@@ -176,7 +177,7 @@ void guard_brain::update_patrolling(const buz::vec3& guard_feet_pos, float dt)
 	
 	const float d = game_math::flat_distance_square(guard_feet_pos, m_target);
 
-	if (d < 1.f) { //TODO 1.0f is the distance of the gate and  belongs to settings
+	if (d < m_gate_distance) { //DONE 1.0f is the distance of the gate and  belongs to settings
 		m_stuck_time_elapsed_s = 0.f;
 		
 		{
