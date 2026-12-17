@@ -10,7 +10,7 @@ namespace collision_math{
     const float k_epsilon = 0.0001f;
 
     //TODO: pass by const reference 
-    buz::vec3 aabb_overlap(buz::vec3 a_centre, buz::vec3 a_size, buz::vec3 b_centre, buz::vec3 b_size){
+    buz::vec3 aabb_overlap(const buz::vec3& a_centre, const buz::vec3& a_size, const buz::vec3& b_centre, const buz::vec3& b_size){
 
         buz::vec3 overlap{0.f, 0.f, 0.f};
 
@@ -25,6 +25,11 @@ namespace collision_math{
     }
 
     bool aabb_is_overlapping(buz::vec3 overlap){
+        return (overlap.x > k_epsilon && overlap.y > k_epsilon && overlap.z > k_epsilon);
+    }
+
+    bool aabb_is_overlapping(const buz::vec3& a_centre, const buz::vec3& a_size, const buz::vec3& b_centre, const buz::vec3& b_size){
+        buz::vec3 overlap = aabb_overlap(a_centre, a_size, b_centre, b_size);
         return (overlap.x > k_epsilon && overlap.y > k_epsilon && overlap.z > k_epsilon);
     }
 
@@ -91,27 +96,28 @@ namespace collision_math{
 
         return centre;
     }
-//TODO:  make them near_far_planes maybe
-    struct near_far{
-        float near{0.f};
-        float far{0.f};
+    
+//DONE:  make them near_far_plane_planes maybe
+    struct near_far_plane{
+        float near_plane{0.f};
+        float far_plane{0.f};
     };
 
-    near_far get_near_far_per_axis(int axis,buz::vec3 origin, buz::vec3 end, const collider::box& box){
+    near_far_plane get_near_far_plane_per_axis(int axis,buz::vec3 origin, buz::vec3 end, const collider::box& box){
             float divisor = (end[axis] - origin[axis]);
 
-            near_far nf;
+            near_far_plane nf;
             if(divisor != 0.f){
-                nf.near = ((box.centre[axis] - box.size[axis] * 0.5f) - origin[axis]) / divisor; 
-                nf.far =  ((box.centre[axis] + box.size[axis] * 0.5f) - origin[axis]) / divisor; 
+                nf.near_plane = ((box.centre[axis] - box.size[axis] * 0.5f) - origin[axis]) / divisor; 
+                nf.far_plane =  ((box.centre[axis] + box.size[axis] * 0.5f) - origin[axis]) / divisor; 
             }else{
-                nf.near = -1e+10;
-                nf.far = 1e+10;
+                nf.near_plane = -1e+10;
+                nf.far_plane = 1e+10;
                 
                 if(origin[axis] < (box.centre[axis] - box.size[axis] * 0.5f) || origin[axis] > (box.centre[axis] + box.size[axis] * 0.5f)) 
                 {
-                    nf.near = NAN;
-                    nf.far = NAN;
+                    nf.near_plane = NAN;
+                    nf.far_plane = NAN;
                 }
             }   
 
@@ -120,19 +126,19 @@ namespace collision_math{
 
     bool vector_intersect_box(buz::vec3 origin, buz::vec3 end, const collider::box& box){        
 
-        near_far nf_x = get_near_far_per_axis(0, origin, end, box);
-        if(std::isnan(nf_x.near)) return false;
-        near_far nf_y = get_near_far_per_axis(1, origin, end, box);
-        if(std::isnan(nf_y.near)) return false;
-        near_far nf_z = get_near_far_per_axis(2, origin, end, box);
-        if(std::isnan(nf_z.near)) return false;
+        near_far_plane nf_x = get_near_far_plane_per_axis(0, origin, end, box);
+        if(std::isnan(nf_x.near_plane)) return false;
+        near_far_plane nf_y = get_near_far_plane_per_axis(1, origin, end, box);
+        if(std::isnan(nf_y.near_plane)) return false;
+        near_far_plane nf_z = get_near_far_plane_per_axis(2, origin, end, box);
+        if(std::isnan(nf_z.near_plane)) return false;
 
-        const float entry_x = std::min(nf_x.near, nf_x.far);
-        const float exit_x  = std::max(nf_x.near, nf_x.far);
-        const float entry_y = std::min(nf_y.near, nf_y.far);
-        const float exit_y  = std::max(nf_y.near, nf_y.far);
-        const float entry_z = std::min(nf_z.near, nf_z.far);
-        const float exit_z  = std::max(nf_z.near, nf_z.far);
+        const float entry_x = std::min(nf_x.near_plane, nf_x.far_plane);
+        const float exit_x  = std::max(nf_x.near_plane, nf_x.far_plane);
+        const float entry_y = std::min(nf_y.near_plane, nf_y.far_plane);
+        const float exit_y  = std::max(nf_y.near_plane, nf_y.far_plane);
+        const float entry_z = std::min(nf_z.near_plane, nf_z.far_plane);
+        const float exit_z  = std::max(nf_z.near_plane, nf_z.far_plane);
 
         float min_range = std::max({entry_x, entry_y, entry_z});
         float max_range = std::min({exit_x, exit_y, exit_z});

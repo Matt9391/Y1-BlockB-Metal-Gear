@@ -20,13 +20,15 @@ namespace collision_math{
     /// @param b_centre 
     /// @param b_size 
     /// @return a vec3 of the overlap on each axis 
-    buz::vec3 aabb_overlap(buz::vec3 a_centre, buz::vec3 a_size, buz::vec3 b_centre, buz::vec3 b_size);
-    
+    buz::vec3 aabb_overlap(const buz::vec3& a_centre, const buz::vec3& a_size, const buz::vec3& b_centre, const buz::vec3& b_size);
+        
     /// @brief check if the aabb_overlap return overlapping values or not
     /// @param overlap result of the aabb_overlap function
     /// @return bool true=overlap, false=no overlap
     bool aabb_is_overlapping(buz::vec3 overlap);
+    bool aabb_is_overlapping(const buz::vec3& a_centre, const buz::vec3& a_size, const buz::vec3& b_centre, const buz::vec3& b_size);
     
+
     /// @brief resolve collision between one box(centre, size) its direction and the solid blocks
     /// @param centre centre of the moved box
     /// @param size size of the moved box

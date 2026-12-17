@@ -119,7 +119,6 @@ void scene_mission::on_update(buz::engine& engine, float delta_seconds)
 	m_snake.on_update(delta_seconds, snake_direction);
 
 	m_world_2d.set_focus_dot(m_snake.get_pos());
-	buz::log::info("x: {} , z: {}", m_snake.get_pos().x, m_snake.get_pos().z);
 
 	for (guard_unit& g : m_guard_units)
 	{
@@ -141,7 +140,7 @@ void scene_mission::on_update(buz::engine& engine, float delta_seconds)
 		const buz::vec3 guard_direction = g.brain.compute_direction(g.body.get_pos());
 		g.body.on_update(delta_seconds, guard_direction);
 
-		if (g.brain.get_state() == guard_state::alert && collision_math::aabb_is_overlapping(collision_math::aabb_overlap(m_snake.get_centre(), m_snake.get_size(), g.body.get_centre(), g.body.get_size())))
+		if (g.brain.get_state() == guard_state::alert && collision_math::aabb_is_overlapping(m_snake.get_centre(), m_snake.get_size(), g.body.get_centre(), g.body.get_size()))
 		{
 			invoke_next_scene(scene_type::game_over);
 		}
@@ -150,7 +149,7 @@ void scene_mission::on_update(buz::engine& engine, float delta_seconds)
 		m_world_2d.add_cone(g.body.get_pos(), g.body.get_forward(), m_view_cone.view_distance_m, m_view_cone.cone_full_angle_deg);
 	}
 
-	if (input.was_key_pressed(buz::key::e) && collision_math::aabb_is_overlapping(collision_math::aabb_overlap(m_snake.get_centre(), m_snake.get_size(), m_level.get_elevator_trigger_box().centre, m_level.get_elevator_trigger_box().size)))
+	if (input.was_key_pressed(buz::key::e) && collision_math::aabb_is_overlapping(m_snake.get_centre(), m_snake.get_size(), m_level.get_elevator_trigger_box().centre, m_level.get_elevator_trigger_box().size))
 	{
 		m_elevator_called = true;
 	}
@@ -164,7 +163,7 @@ void scene_mission::on_update(buz::engine& engine, float delta_seconds)
 		}
 	}
 
-	if (m_elevator_arrived && collision_math::aabb_is_overlapping(collision_math::aabb_overlap(m_snake.get_centre(), m_snake.get_size(), m_level.get_elevator_floor_box().centre, m_level.get_elevator_floor_box().size)))
+	if (m_elevator_arrived && collision_math::aabb_is_overlapping(m_snake.get_centre(), m_snake.get_size(), m_level.get_elevator_floor_box().centre, m_level.get_elevator_floor_box().size))
 	{
 		invoke_next_scene(scene_type::game_complete);
 	}
