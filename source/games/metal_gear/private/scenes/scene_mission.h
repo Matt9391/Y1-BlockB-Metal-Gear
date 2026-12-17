@@ -1,7 +1,6 @@
 #pragma once
 #include "scene.h"
 #include "camera/camera.h"
-#include "characters/snake.h"
 #include "characters/guard_unit.h"
 #include "world/level.h"
 #include "math/view_cone.h"
@@ -32,7 +31,7 @@ public:
 private:
 	camera m_camera;
 	level m_level;
-	snake m_snake;
+	character m_snake;
 	std::vector<guard_unit> m_guard_units;
 	camera_director m_camera_director;
 

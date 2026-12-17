@@ -61,7 +61,7 @@ scene_mission::scene_mission(buz::engine& engine, scene_type this_scene, scene_t
 	: scene(this_scene, next_scene, asset_cache_)
 	, m_camera(engine.get_window().get_size(), settings.get_camera().zone_set[0], settings.get_camera().transition_time_s) // DONE: camera offset array in the JSON
 	, m_level(get_asset_cache().get_textured_model("models/dock_v15.glb"), settings.get_world().step_height_m)
-	, m_snake(get_asset_cache().get_textured_model("models/soldier.glb"), m_level.get_snake_spawn_pos(), settings.get_snake(), settings.get_world().fall_speed_m_per_s, m_level.get_collision_world())
+	, m_snake(get_asset_cache().get_textured_model("models/soldier.glb"), m_level.get_snake_spawn_pos(), settings.get_snake().turn_speed_deg_per_s,settings.get_snake().walk_speed_m_per_s, settings.get_world().fall_speed_m_per_s, m_level.get_collision_world())
 	, m_camera_director(m_level.get_camera_zones(), settings.get_camera().zone_set, settings.get_camera().lean_set)
 	, m_view_cone(settings.get_cone().view_distance_m, settings.get_cone().cone_full_angle_deg, std::cos(buz::radians(settings.get_cone().cone_full_angle_deg / 2.f)))
 	, m_elevator_call_time_elasped_s(0.f)
@@ -106,7 +106,7 @@ void scene_mission::on_update(buz::engine& engine, float delta_seconds)
 	update_camera_controls(m_camera, input, delta_seconds);
 
 	//TODO: fix this ass ugly lineP and add key toggle
-	m_camera.set_desired_data(m_camera_director.get_camera_data({ m_snake.get_character().get_centre(), m_snake.get_character().get_size() }, m_level.get_collision_world().get_box_intersecting_vector(m_snake.get_character().get_centre(), 0.4f)));
+	m_camera.set_desired_data(m_camera_director.get_camera_data({ m_snake.get_centre(), m_snake.get_size() }, m_level.get_collision_world().get_box_intersecting_vector(m_snake.get_centre(), 0.4f)));
 	if (input.was_key_pressed(buz::key::space)) { invoke_next_scene(scene_type::game_complete); }
 	if (input.was_key_pressed(buz::key::b))
 	{
@@ -118,22 +118,22 @@ void scene_mission::on_update(buz::engine& engine, float delta_seconds)
 	const buz::vec3 snake_direction = player_control::compute_direction(input, m_camera.get_forward(), m_camera.get_right());
 	m_snake.on_update(delta_seconds, snake_direction);
 
-	m_world_2d.set_focus_dot(m_snake.get_character().get_pos());
-	buz::log::info("x: {} , z: {}", m_snake.get_character().get_pos().x, m_snake.get_character().get_pos().z);
+	m_world_2d.set_focus_dot(m_snake.get_pos());
+	buz::log::info("x: {} , z: {}", m_snake.get_pos().x, m_snake.get_pos().z);
 
 	for (guard_unit& g : m_guard_units)
 	{
-		bool snake_detected = game_math::is_point_in_cone(g.body.get_centre(), g.body.get_forward(), m_view_cone, m_snake.get_character().get_centre());
-		bool snake_in_sight = !m_level.get_collision_world().vector_intersect_boxes(g.body.get_centre(), m_snake.get_character().get_centre());
+		bool snake_detected = game_math::is_point_in_cone(g.body.get_centre(), g.body.get_forward(), m_view_cone, m_snake.get_centre());
+		bool snake_in_sight = !m_level.get_collision_world().vector_intersect_boxes(g.body.get_centre(), m_snake.get_centre());
 
 		buz::vec3 hear_pos = g.body.get_pos();
 		if (input.was_key_pressed(buz::key::j))
 		{
-			hear_pos = m_snake.get_character().get_pos();
+			hear_pos = m_snake.get_pos();
 		}
 
 		perception p{ .sees_snake = snake_detected && snake_in_sight,
-			 .snake_feet_pos = m_snake.get_character().get_pos(), 
+			 .snake_feet_pos = m_snake.get_pos(), 
 			 .hear_snake = input.was_key_pressed(buz::key::j), 
 			 .last_heard_snake_pos = hear_pos, .path_points = m_level.get_paths_points() };
 		g.brain.on_update(delta_seconds, g.body.get_pos(), p);
@@ -141,7 +141,7 @@ void scene_mission::on_update(buz::engine& engine, float delta_seconds)
 		const buz::vec3 guard_direction = g.brain.compute_direction(g.body.get_pos());
 		g.body.on_update(delta_seconds, guard_direction);
 
-		if (g.brain.get_state() == guard_state::alert && collision_math::aabb_is_overlapping(collision_math::aabb_overlap(m_snake.get_character().get_centre(), m_snake.get_character().get_size(), g.body.get_centre(), g.body.get_size())))
+		if (g.brain.get_state() == guard_state::alert && collision_math::aabb_is_overlapping(collision_math::aabb_overlap(m_snake.get_centre(), m_snake.get_size(), g.body.get_centre(), g.body.get_size())))
 		{
 			invoke_next_scene(scene_type::game_over);
 		}
@@ -150,7 +150,7 @@ void scene_mission::on_update(buz::engine& engine, float delta_seconds)
 		m_world_2d.add_cone(g.body.get_pos(), g.body.get_forward(), m_view_cone.view_distance_m, m_view_cone.cone_full_angle_deg);
 	}
 
-	if (input.was_key_pressed(buz::key::e) && collision_math::aabb_is_overlapping(collision_math::aabb_overlap(m_snake.get_character().get_centre(), m_snake.get_character().get_size(), m_level.get_elevator_trigger_box().centre, m_level.get_elevator_trigger_box().size)))
+	if (input.was_key_pressed(buz::key::e) && collision_math::aabb_is_overlapping(collision_math::aabb_overlap(m_snake.get_centre(), m_snake.get_size(), m_level.get_elevator_trigger_box().centre, m_level.get_elevator_trigger_box().size)))
 	{
 		m_elevator_called = true;
 	}
@@ -164,12 +164,12 @@ void scene_mission::on_update(buz::engine& engine, float delta_seconds)
 		}
 	}
 
-	if (m_elevator_arrived && collision_math::aabb_is_overlapping(collision_math::aabb_overlap(m_snake.get_character().get_centre(), m_snake.get_character().get_size(), m_level.get_elevator_floor_box().centre, m_level.get_elevator_floor_box().size)))
+	if (m_elevator_arrived && collision_math::aabb_is_overlapping(collision_math::aabb_overlap(m_snake.get_centre(), m_snake.get_size(), m_level.get_elevator_floor_box().centre, m_level.get_elevator_floor_box().size)))
 	{
 		invoke_next_scene(scene_type::game_complete);
 	}
 
-	m_camera.set_target(m_snake.get_character().get_pos());
+	m_camera.set_target(m_snake.get_pos());
 }
 
 void scene_mission::on_render_world(buz::engine&, buz::world_renderer_3d& world_3d)
@@ -178,7 +178,7 @@ void scene_mission::on_render_world(buz::engine&, buz::world_renderer_3d& world_
 
 	m_level.draw_3d(world_3d);
 
-	m_snake.get_character().draw_3d(world_3d);
+	m_snake.draw_3d(world_3d);
 
 	for (guard_unit& g : m_guard_units)
 	{
@@ -198,7 +198,7 @@ void scene_mission::on_render_world(buz::engine&, buz::world_renderer_3d& world_
 			buz::radians(m_view_cone.cone_full_angle_deg / 2.f),
 			cone_color);
 
-		buz::debug_draw::line(world_3d, g.body.get_centre(), m_snake.get_character().get_centre(), utl::color::k_yellow);
+		buz::debug_draw::line(world_3d, g.body.get_centre(), m_snake.get_centre(), utl::color::k_yellow);
 		buz::debug_draw::sphere(world_3d, g.body.get_centre(), g.brain.get_hearing_radius(), utl::color::k_yellow);
 		if(g.brain.get_state() == guard_state::alert){
 			m_excalamtion.draw_3d(world_3d, m_camera.get_view_matrix(), g.body.get_overhead());
