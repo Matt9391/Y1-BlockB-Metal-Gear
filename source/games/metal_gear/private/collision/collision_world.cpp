@@ -1,5 +1,6 @@
 #include "collision_world.h"
 #include "collision_math.h"
+#include <algorithm>
 
 								//passed by value because it needs to become the owner and not have a reference
 collision_world::collision_world(std::vector<collider::box> boxes, std::vector<collider::box> vertical_boxes, const float step_height_m)
@@ -23,12 +24,11 @@ buz::vec3 collision_world::resolve_move(const collider::box& box, buz::vec3 disp
     return collision_math::resolve_boxes(box.centre, box.size, displacement, m_boxes, m_step_height_m);
 }
 
-bool collision_world::vector_intersect_boxes(buz::vec3 origin, buz::vec3 end) const{
-	for(const collider::box& b : m_boxes){
-		if(collision_math::vector_intersect_box(origin, end, b))
-			return true;
-	}
-	return false;
+bool collision_world::vector_intersect_boxes(buz::vec3 origin, buz::vec3 end) const
+{
+    return std::ranges::any_of(m_boxes, [&](const collider::box& b) {
+        return collision_math::vector_intersect_box(origin, end, b);
+    });
 }
 
 const collision_math::box_and_dir collision_world::get_box_intersecting_vector(const buz::vec3& centre, float vector_length) const{

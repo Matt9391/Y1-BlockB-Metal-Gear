@@ -4,6 +4,8 @@
 #include "core/log.h"
 #include "core/assert.h"
 
+#include <algorithm>
+
 asset_cache::asset_cache(buz::engine& engine)
 	: m_engine{ engine }
 {
@@ -75,12 +77,12 @@ std::vector<const buz::texture*> asset_cache::get_model_textures(const buz::mode
 	std::vector<const buz::texture*> textures;
 	textures.reserve(model.nodes.size());
 
-	for (const auto& node : model.nodes)
-	{
-		textures.push_back(node.look.base_texture.has_image()
-				? &get_texture(node.look.base_texture)
-				: nullptr);
-	}
+	std::ranges::transform(model.nodes,std::back_inserter(textures),[&](const auto& node) {
+            return node.look.base_texture.has_image()
+                ? &get_texture(node.look.base_texture)
+                : nullptr;
+        }
+    );
 
 	return textures;
 }
