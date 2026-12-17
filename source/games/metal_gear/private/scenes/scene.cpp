@@ -15,8 +15,8 @@ scene::scene(scene_type this_scene, scene_type next_scene, asset_cache& asset_ca
 void scene::on_update(buz::engine& engine, float)
 {
 	const buz::input& input = engine.get_input();
-	if (input.was_key_pressed(buz::key::space)) 
-	{ 
+	if (input.was_key_pressed(buz::key::space))
+	{
 		m_invoke_next_scene = true;
 	}
 }
@@ -50,19 +50,12 @@ const buz::font& scene::get_font() const
 
 // Setters
 void scene::set_scene_type(scene_type type)
-{ 
+{
 	m_scene_type = type;
 }
 
-void scene::set_next_scene_type(scene_type type)
-{
-	if (m_next_scene_type == type)
-	{
-		return;
-	}
-
+void scene::invoke_next_scene(scene_type type)
+{ 
 	m_next_scene_type = type;
-}
-
-void scene::set_invoke_next_scene(bool value)
-{ m_invoke_next_scene = value; }
+	m_invoke_next_scene = true;
+ }

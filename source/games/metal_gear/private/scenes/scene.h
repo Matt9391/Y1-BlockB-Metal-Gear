@@ -46,9 +46,8 @@ public:
 
 	// Setters
 	void set_scene_type(scene_type type);
-	void set_next_scene_type(scene_type type);
 	
-	void set_invoke_next_scene(bool value);
+	void invoke_next_scene(scene_type type);
 
 private:
 	scene_type m_scene_type;

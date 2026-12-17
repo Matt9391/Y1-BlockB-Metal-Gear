@@ -61,7 +61,7 @@ scene_mission::scene_mission(buz::engine& engine, scene_type this_scene, scene_t
 	: scene(this_scene, next_scene, asset_cache_)
 	, m_camera(engine.get_window().get_size(), settings.get_camera().zone_set[0], settings.get_camera().transition_time_s) // DONE: camera offset array in the JSON
 	, m_level(get_asset_cache().get_textured_model("models/dock_v15.glb"), settings.get_world().step_height_m)
-	, m_snake(get_asset_cache().get_textured_model("models/soldier.glb"), m_level.get_snake_spawn_pos(), settings.get_snake(), settings.get_world().fall_speed_m_per_s)
+	, m_snake(get_asset_cache().get_textured_model("models/soldier.glb"), m_level.get_snake_spawn_pos(), settings.get_snake(), settings.get_world().fall_speed_m_per_s, m_level.get_collision_world())
 	, m_camera_director(m_level.get_camera_zones(), settings.get_camera().zone_set, settings.get_camera().lean_set)
 	, m_view_cone(settings.get_cone().view_distance_m, settings.get_cone().cone_full_angle_deg, std::cos(buz::radians(settings.get_cone().cone_full_angle_deg / 2.f)))
 	, m_elevator_call_time_elasped_s(0.f)
@@ -84,7 +84,8 @@ scene_mission::scene_mission(buz::engine& engine, scene_type this_scene, scene_t
 				m_level.get_path(i).at(0),
 				settings.get_guard().turn_speed_deg_per_s,
 				settings.get_guard().walk_speed_m_per_s,
-				settings.get_world().fall_speed_m_per_s));
+				settings.get_world().fall_speed_m_per_s,
+				m_level.get_collision_world()));
 	}
 
 	m_audio_player.play_music(audio_file::main_theme);
@@ -106,7 +107,7 @@ void scene_mission::on_update(buz::engine& engine, float delta_seconds)
 
 	//TODO: fix this ass ugly lineP and add key toggle
 	m_camera.set_desired_data(m_camera_director.get_camera_data({ m_snake.get_character().get_centre(), m_snake.get_character().get_size() }, m_level.get_collision_world().get_box_intersecting_vector(m_snake.get_character().get_centre(), 0.4f)));
-	if (input.was_key_pressed(buz::key::space)) { set_invoke_next_scene(true); }
+	if (input.was_key_pressed(buz::key::space)) { invoke_next_scene(scene_type::game_complete); }
 	if (input.was_key_pressed(buz::key::b))
 	{
 		collision_math::collision_disabled = !collision_math::collision_disabled;
@@ -115,7 +116,7 @@ void scene_mission::on_update(buz::engine& engine, float delta_seconds)
 	m_camera.on_update(delta_seconds);
 
 	const buz::vec3 snake_direction = player_control::compute_direction(input, m_camera.get_forward(), m_camera.get_right());
-	m_snake.on_update(delta_seconds, snake_direction, m_level.get_collision_world());
+	m_snake.on_update(delta_seconds, snake_direction);
 
 	m_world_2d.set_focus_dot(m_snake.get_character().get_pos());
 	buz::log::info("x: {} , z: {}", m_snake.get_character().get_pos().x, m_snake.get_character().get_pos().z);
@@ -138,12 +139,11 @@ void scene_mission::on_update(buz::engine& engine, float delta_seconds)
 		g.brain.on_update(delta_seconds, g.body.get_pos(), p);
 
 		const buz::vec3 guard_direction = g.brain.compute_direction(g.body.get_pos());
-		g.body.on_update(delta_seconds, guard_direction, m_level.get_collision_world());
+		g.body.on_update(delta_seconds, guard_direction);
 
 		if (g.brain.get_state() == guard_state::alert && collision_math::aabb_is_overlapping(collision_math::aabb_overlap(m_snake.get_character().get_centre(), m_snake.get_character().get_size(), g.body.get_centre(), g.body.get_size())))
 		{
-			set_next_scene_type(scene_type::game_over);
-			set_invoke_next_scene(true);
+			invoke_next_scene(scene_type::game_over);
 		}
 
 		m_world_2d.add_dot(g.body.get_pos());
@@ -166,8 +166,7 @@ void scene_mission::on_update(buz::engine& engine, float delta_seconds)
 
 	if (m_elevator_arrived && collision_math::aabb_is_overlapping(collision_math::aabb_overlap(m_snake.get_character().get_centre(), m_snake.get_character().get_size(), m_level.get_elevator_floor_box().centre, m_level.get_elevator_floor_box().size)))
 	{
-		set_next_scene_type(scene_type::game_complete);
-		set_invoke_next_scene(true);
+		invoke_next_scene(scene_type::game_complete);
 	}
 
 	m_camera.set_target(m_snake.get_character().get_pos());

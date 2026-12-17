@@ -11,7 +11,7 @@ scene_menu::scene_menu(scene_type this_scene, scene_type next_scene, asset_cache
 void scene_menu::on_update(buz::engine& engine, float)
 {
 	const buz::input& input = engine.get_input();
-	if (input.was_key_pressed(buz::key::space)) { set_invoke_next_scene(true); }
+	if (input.was_key_pressed(buz::key::space)) { invoke_next_scene(get_next_scene_type()); }
 	
 }   
 
