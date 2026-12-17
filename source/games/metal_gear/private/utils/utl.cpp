@@ -22,4 +22,9 @@ namespace utl
 
 		return collider::box{ centre, size };
 	}
+
+	buz::vec2 from_3d_to_2d(const buz::vec3& v)
+	{
+		return buz::vec2{ v.x, v.z };
+	}
 } // namespace utl

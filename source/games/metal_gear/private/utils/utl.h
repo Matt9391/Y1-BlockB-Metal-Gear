@@ -1,4 +1,5 @@
 #pragma once
+#include "core/math.h"
 
 namespace collider{
     struct box;
@@ -13,6 +14,8 @@ namespace buz
 namespace utl
 {
     collider::box create_box(const buz::model_node& node);
+
+    buz::vec2 from_3d_to_2d(const buz::vec3& v);
 
     enum class axis{
         x,

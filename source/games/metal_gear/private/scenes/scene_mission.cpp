@@ -10,6 +10,7 @@
 #include "settings/game_settings.h"
 #include "math/game_math.h"
 #include "utils/colors.h"
+#include "utils/utl.h"
 namespace
 {
 	// TODO: review changes since I vibe-coded this, they are not hard but boring to do, review and improve/remove.
@@ -60,7 +61,7 @@ namespace
 scene_mission::scene_mission(buz::engine& engine, scene_type this_scene, scene_type next_scene, asset_cache& asset_cache_, audio_player& audio_player_, const game_settings& settings)
 	: scene(this_scene, next_scene, asset_cache_)
 	, m_camera(engine.get_window().get_size(), settings.get_camera().zone_set[0], settings.get_camera().transition_time_s) // DONE: camera offset array in the JSON
-	, m_level(get_asset_cache().get_textured_model("models/dock_v15.glb"), settings.get_world().step_height_m)
+	, m_level(get_asset_cache().get_textured_model("models/dock_v16.glb"), settings.get_world().step_height_m)
 	, m_snake(get_asset_cache().get_textured_model("models/soldier.glb"), m_level.get_snake_spawn_pos(), settings.get_snake().turn_speed_deg_per_s,settings.get_snake().walk_speed_m_per_s, settings.get_world().fall_speed_m_per_s, m_level.get_collision_world())
 	, m_camera_director(m_level.get_camera_zones(), settings.get_camera().zone_set, settings.get_camera().lean_set)
 	, m_view_cone(settings.get_cone().view_distance_m, settings.get_cone().cone_full_angle_deg, std::cos(buz::radians(settings.get_cone().cone_full_angle_deg / 2.f)))
@@ -71,8 +72,9 @@ scene_mission::scene_mission(buz::engine& engine, scene_type this_scene, scene_t
 	, m_audio_player(audio_player_)
 	, m_excalamtion(get_asset_cache().get_textured_model("models/exclamation_red.glb"))
 	, m_question(get_asset_cache().get_textured_model("models/question_orange.glb"))
-	//TODO: MOVE the world origin and world size in blender with an empty. move origin and size in the settings radar
-	, m_radar_data{.origin{1100.f, 50.f}, .size{200, 200}, .world_origin{-10.f, -29.f}, .world_size{ buz::vec2{8.f, 3.f} - buz::vec2{-10.f, -29.f}}}
+	, m_radar_data{.origin{settings.get_radar().origin}, .size{settings.get_radar().size}, .world_origin{utl::from_3d_to_2d(m_level.get_aabb_world_box().min)}, .world_size{utl::from_3d_to_2d(m_level.get_aabb_world_box().max - m_level.get_aabb_world_box().min) }}
+	//DONE: MOVE the world origin and world size in blender with an empty. move origin and size in the settings radar
+	// , m_radar_data{.origin{1100.f, 50.f}, .size{200, 200}, .world_origin{-10.f, -29.f}, .world_size{ buz::vec2{8.f, 3.f} - buz::vec2{-10.f, -29.f}}}
 {
 	// DONE: change guard number to some variable or settings
 	for (size_t i = 0; i < m_level.get_guard_number(); i++)

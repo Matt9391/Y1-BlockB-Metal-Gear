@@ -6,6 +6,21 @@
 
 namespace glm
 {
+    // vec2
+    inline void to_json(nlohmann::json& j, const vec2& v)
+    {
+        j = nlohmann::json::array({ v.x, v.y });
+    }
+
+    inline void from_json(const nlohmann::json& j, vec2& v)
+    {
+        v = vec2{
+            j.at(0).get<float>(),
+            j.at(1).get<float>()
+        };
+    }
+
+    // vec3
     inline void to_json(nlohmann::json& j, const vec3& v)
     {
         j = nlohmann::json::array({ v.x, v.y, v.z });
@@ -28,6 +43,7 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(cone_settings, view_distance_m, cone_full_ang
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(world_settings, fall_speed_m_per_s, step_height_m, elevator_call_time_s)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(camera_data, name, fov, offset, target_offset)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(camera_settings, transition_time_s, zone_set, lean_set)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(radar_settings, origin, size)
 
 
 
@@ -46,6 +62,7 @@ game_settings::game_settings(std::string_view path)
     m_cone_settings  = file.at("cone").get<cone_settings>();  
     m_world_settings  = file.at("world").get<world_settings>();  
     m_camera_settings  = file.at("camera").get<camera_settings>();  
+    m_radar_settings  = file.at("radar").get<radar_settings>();  
 }
 
 const snake_settings& game_settings::get_snake() const { return m_snake_settings; }
@@ -53,3 +70,4 @@ const guard_settings& game_settings::get_guard() const { return m_guard_settings
 const cone_settings& game_settings::get_cone() const { return m_cone_settings; }
 const world_settings& game_settings::get_world() const { return m_world_settings; }
 const camera_settings& game_settings::get_camera() const { return m_camera_settings; }
+const radar_settings& game_settings::get_radar() const { return m_radar_settings; }

@@ -32,11 +32,13 @@ struct world_settings{
 };
 
 
-
-
 struct camera_settings {
     float transition_time_s;
     std::vector<camera_data> zone_set;
     std::vector<camera_data> lean_set;
 };
 
+struct radar_settings{
+    buz::vec2 origin;
+    buz::vec2 size;
+};

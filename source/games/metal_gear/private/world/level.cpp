@@ -4,6 +4,7 @@
 #include "renderer_3d/debug_draw.h"
 #include "core/math.h"
 #include "core/assert.h"
+#include "core/aabb.h"
 #include <algorithm>
 #include "math/game_math.h"
 #include "utils/utl.h"
@@ -18,6 +19,7 @@ namespace
 	const std::string_view k_elevator_trigger_pos_name = "trigger_elevator";
 	const std::string_view k_elevator_floor_pos_name = "elevator_floor";
 	const std::string_view k_camera_zone_name = "camera_zone";
+	const std::string_view k_world_box_name = "world_box";
 	const buz::vec3 k_path_point_size{ 0.1f, .1f, .1f };
 
 	std::vector<collider::box> create_boxes(const buz::model& map_model)
@@ -131,7 +133,8 @@ level::level(const textured_model& map, const float step_height_m)
 	, m_elevator_trigger_box(utl::create_box(get_node(k_elevator_trigger_pos_name)))
 	, m_elevator_floor_box(utl::create_box(get_node(k_elevator_floor_pos_name)))
 	, m_camera_zones(std::move(create_camera_zones(m_map.model)))
-{
+	, m_world_box(utl::create_box(get_node(k_world_box_name)))
+	{
 	for (const auto& node : m_map.model.nodes)
 	{
 		buz::mat4 move = glm::translate(glm::mat4(1.0f), node.local_transform.translation);
@@ -185,6 +188,11 @@ const collider::box& level::get_elevator_trigger_box() const
 const collider::box& level::get_elevator_floor_box() const
 {
 	return m_elevator_floor_box;
+}
+
+const buz::aabb level::get_aabb_world_box() const
+{
+	return buz::aabb{m_world_box.centre - m_world_box.size * 0.5f, m_world_box.centre + m_world_box.size * 0.5f};
 }
 
 void level::draw_3d(buz::world_renderer_3d& world_3d) const

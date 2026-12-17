@@ -16,6 +16,7 @@ public:
     const cone_settings& get_cone() const;
     const world_settings& get_world() const;
     const camera_settings& get_camera() const;
+    const radar_settings& get_radar() const;
 
 
 private:
@@ -24,4 +25,5 @@ private:
     cone_settings m_cone_settings;
     world_settings m_world_settings;
     camera_settings m_camera_settings;
+    radar_settings m_radar_settings;
 };

@@ -9,6 +9,7 @@
 
 namespace buz{
     class world_renderer_3d;
+    struct aabb;
 }
 
 
@@ -33,6 +34,8 @@ class level{
     const buz::vec3& get_snake_spawn_pos() const;
     const collider::box& get_elevator_trigger_box() const;
     const collider::box& get_elevator_floor_box() const;
+    const buz::aabb get_aabb_world_box() const;
+
 
     void draw_3d(buz::world_renderer_3d& world_3d) const;
 private:
@@ -53,5 +56,7 @@ private:
     collider::box m_elevator_floor_box;
 
     std::vector<buz::model_node> m_camera_zones;
+
+    collider::box m_world_box;
 
 };
