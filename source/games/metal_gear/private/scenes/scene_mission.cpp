@@ -9,7 +9,7 @@
 #include "characters/control.h"
 #include "settings/game_settings.h"
 #include "math/game_math.h"
-
+#include "utils/colors.h"
 namespace
 {
 	// TODO: review changes since I vibe-coded this, they are not hard but boring to do, review and improve/remove.
@@ -184,11 +184,11 @@ void scene_mission::on_render_world(buz::engine&, buz::world_renderer_3d& world_
 	{
 		g.body.draw_3d(world_3d);
 
-		buz::color cone_color{ 0.f, 0.f, 1.f, 1.f };
+		buz::color cone_color = utl::color::k_blue;
 
 		if (g.brain.is_snake_in_sight())
 		{
-			cone_color = { 1.f, 0.f, 1.f, 1.f };
+			cone_color = utl::color::k_magenta;
 		}
 
 		buz::debug_draw::cone(world_3d,
@@ -198,8 +198,8 @@ void scene_mission::on_render_world(buz::engine&, buz::world_renderer_3d& world_
 			buz::radians(m_view_cone.cone_full_angle_deg / 2.f),
 			cone_color);
 
-		buz::debug_draw::line(world_3d, g.body.get_centre(), m_snake.get_character().get_centre(), { 1.f, 1.f, 0.f, 1.f });
-		buz::debug_draw::sphere(world_3d, g.body.get_centre(), g.brain.get_hearing_radius(), { 1.f, 1.f, 0.f, 1.f });
+		buz::debug_draw::line(world_3d, g.body.get_centre(), m_snake.get_character().get_centre(), utl::color::k_yellow);
+		buz::debug_draw::sphere(world_3d, g.body.get_centre(), g.brain.get_hearing_radius(), utl::color::k_yellow);
 		if(g.brain.get_state() == guard_state::alert){
 			m_excalamtion.draw_3d(world_3d, m_camera.get_view_matrix(), g.body.get_overhead());
 		}

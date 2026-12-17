@@ -7,7 +7,7 @@
 #include <algorithm>
 #include "math/game_math.h"
 #include "utils/utl.h"
-
+#include "utils/colors.h"
 namespace
 {
 	const std::string_view k_collision_node_name = "col_";
@@ -19,9 +19,6 @@ namespace
 	const std::string_view k_elevator_floor_pos_name = "elevator_floor";
 	const std::string_view k_camera_zone_name = "camera_zone";
 	const buz::vec3 k_path_point_size{ 0.1f, .1f, .1f };
-	const buz::color k_path_point_color = { 1.f, 0.0f, 0.0f, 1.0f };
-	const buz::color k_collider_color = { 0.2f, 1.0f, 0.2f, 1.0f };
-
 
 	std::vector<collider::box> create_boxes(const buz::model& map_model)
 	{
@@ -229,7 +226,7 @@ void level::draw_debug_shapes(buz::world_renderer_3d& world_3d) const {
 		buz::debug_draw::box(world_3d,
 			buz::aabb_from_center_size(b.centre,
 				b.size),
-			k_collider_color);
+			utl::color::k_green);
 	}
 
 	for (const std::vector<buz::vec3>& path : m_guard_paths)
@@ -239,7 +236,7 @@ void level::draw_debug_shapes(buz::world_renderer_3d& world_3d) const {
 			buz::debug_draw::box(world_3d,
 				buz::aabb_from_center_size(point,
 					k_path_point_size),
-				k_path_point_color);
+				utl::color::k_red);
 		}
 	}
 
@@ -259,7 +256,7 @@ void level::draw_debug_shapes(buz::world_renderer_3d& world_3d) const {
 				float t = game_math::remap(float(f),0.f,20.f, 0.f, 1.f);
 				buz::vec3 res = game_math::vec3_catmull_spline(previous_point, current_point, next_point, next_next_point, t);
 				
-				buz::debug_draw::line(world_3d,last_res, res, {1.f, 0.f, 0.f, 1.f});
+				buz::debug_draw::line(world_3d,last_res, res, utl::color::k_red);
 				
 				last_res = res;
 			}
@@ -268,7 +265,7 @@ void level::draw_debug_shapes(buz::world_renderer_3d& world_3d) const {
 
 	for(const buz::model_node& node : m_camera_zones){
 		collider::box b = utl::create_box(node);
-		buz::debug_draw::box(world_3d,buz::aabb_from_center_size(b.centre,b.size),k_collider_color);
+		buz::debug_draw::box(world_3d,buz::aabb_from_center_size(b.centre,b.size), utl::color::k_green);
 	}
 
 }

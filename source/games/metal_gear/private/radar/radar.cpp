@@ -2,16 +2,13 @@
 #include "renderer_2d/screen_renderer.h"
 #include "world/world_2d.h"
 #include "math/game_math.h"
+#include "utils/colors.h"
 #include <vector>
 
 namespace
 {
 	constexpr float k_dot_radius = 2.f;
-	constexpr buz::color k_red_dot = { 1.f, 0.f, 0.f, 1.f };
-	constexpr buz::color k_blue_dot = { 0.f, 0.f, 1.f, 1.f };
-	constexpr buz::color k_gray_rect = { 0.5f, 0.5f, 0.5f, 0.4f };
-	constexpr buz::color k_dark_gray_rect = { 0.1f, 0.1f, 0.1f, 1.f };
-	constexpr buz::color k_cone_color = { 0.1f, 0.1f, 0.8f, 0.3f };
+	
 }
 
 namespace
@@ -44,7 +41,7 @@ namespace
 	{
 		buz::vec2 mapped_vec = map_position(dot, data);
 
-		screen.draw_circle(mapped_vec, k_dot_radius, k_red_dot);
+		screen.draw_circle(mapped_vec, k_dot_radius, utl::color::k_red);
 	}
 	void draw_dots(buz::screen_renderer& screen, const radar::radar_data& data, const std::vector<buz::vec2>& dots)
 	{
@@ -52,7 +49,7 @@ namespace
 		{
 			buz::vec2 mapped_vec = map_position(dot, data);
 
-			screen.draw_circle(mapped_vec, k_dot_radius, k_blue_dot);
+			screen.draw_circle(mapped_vec, k_dot_radius, utl::color::k_blue);
 		}
 	}
 	void draw_rects(buz::screen_renderer& screen, const radar::radar_data& data, const std::vector<world_2d::rect>& rects)
@@ -60,15 +57,15 @@ namespace
         buz::vec2 mapped_centre = map_position(data.world_origin + data.world_size / 2.f, data);
         buz::vec2 mapped_size = map_size(data.world_size, data);
 
-        screen.draw_rect(buz::rect_from_center_size(mapped_centre, mapped_size), k_gray_rect);
-        screen.draw_rect_outline(buz::rect_from_center_size(mapped_centre, mapped_size), 1.f, k_dark_gray_rect);
+        screen.draw_rect(buz::rect_from_center_size(mapped_centre, mapped_size), utl::color::k_gray);
+        screen.draw_rect_outline(buz::rect_from_center_size(mapped_centre, mapped_size), 1.f, utl::color::k_dark_gray);
 		for (const world_2d::rect& rect : rects)
 		{
 			mapped_centre = map_position(rect.centre, data);
 			mapped_size = map_size(rect.size, data);
 
-			screen.draw_rect(buz::rect_from_center_size(mapped_centre, mapped_size), k_gray_rect);
-			screen.draw_rect_outline(buz::rect_from_center_size(mapped_centre, mapped_size), 1.f, k_dark_gray_rect);
+			screen.draw_rect(buz::rect_from_center_size(mapped_centre, mapped_size), utl::color::k_gray);
+			screen.draw_rect_outline(buz::rect_from_center_size(mapped_centre, mapped_size), 1.f, utl::color::k_dark_gray);
 		}
 	}
 	void draw_cones(buz::screen_renderer& screen, const radar::radar_data& data, const std::vector<world_2d::cone>& cones)
@@ -101,7 +98,7 @@ namespace
 			buz::vec2 left = base_center + perp * half_width;
 			buz::vec2 right = base_center - perp * half_width;
 
-			screen.draw_triangle(apex, left, right, k_cone_color);
+			screen.draw_triangle(apex, left, right, utl::color::k_cone_color);
 		}
 	}
 }

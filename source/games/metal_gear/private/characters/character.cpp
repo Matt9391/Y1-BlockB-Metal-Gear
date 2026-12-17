@@ -4,11 +4,9 @@
 #include "core/math.h"
 #include "core/assert.h"
 #include "core/log.h"
-
-
-
 #include "assets/textured_model.h"
 #include "collision/collision_world.h"
+#include "utils/colors.h"
 
 #include <cmath>
 #include <iostream>
@@ -164,6 +162,5 @@ void character::draw_3d(buz::world_renderer_3d& world_3d) const
 			world_3d.draw(*m_textured_model.model.nodes[i].shape, m_textured_model.model.nodes[i].look, model_m4s[i]);
 		}
 	}
-	//todo: change to color
-	buz::debug_draw::box(world_3d, buz::aabb_from_center_size(get_centre(), m_size), { 0.f, 1.f, 0.f });
+	buz::debug_draw::box(world_3d, buz::aabb_from_center_size(get_centre(), m_size), utl::color::k_green);
 }
