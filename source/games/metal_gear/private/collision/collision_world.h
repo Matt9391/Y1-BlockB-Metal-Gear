@@ -10,7 +10,7 @@ namespace collision_math{
 
 class collision_world{
 public:
-    collision_world(const std::vector<collider::box> boxes, const std::vector<collider::box> vertical_boxes, const float step_height_m);
+    collision_world(std::vector<collider::box> boxes, std::vector<collider::box> vertical_boxes, const float step_height_m);
 
     const std::vector<collider::box>& get_boxes() const;
     const std::vector<collider::box>& get_vertical_boxes() const;

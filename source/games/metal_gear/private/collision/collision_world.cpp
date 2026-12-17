@@ -2,9 +2,9 @@
 #include "collision_math.h"
 
 								//passed by value because it needs to become the owner and not have a reference
-collision_world::collision_world(const std::vector<collider::box> boxes, const std::vector<collider::box> vertical_boxes, const float step_height_m)
-	: m_boxes(boxes)
-	, m_vertical_boxes(vertical_boxes)
+collision_world::collision_world(std::vector<collider::box> boxes, std::vector<collider::box> vertical_boxes, const float step_height_m)
+	: m_boxes(std::move(boxes))
+	, m_vertical_boxes(std::move(vertical_boxes))
 	, m_step_height_m(step_height_m)
 {
 }
