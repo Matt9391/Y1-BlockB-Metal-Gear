@@ -13,7 +13,7 @@ public:
     bool play_sound(audio_file f);
 
 private:
-    std::string_view get_audio_name(audio_file f);
+    std::string_view get_audio_name(audio_file f) const;
 
     buz::audio& m_audio;
 

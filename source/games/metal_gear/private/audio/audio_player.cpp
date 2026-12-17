@@ -1,12 +1,18 @@
 #include "audio_player.h"
 #include "core/log.h"
+#include <string>
 
 using enum audio_file;
+
+namespace{
+	//vansh I couldnt use str view
+	const std::string r = "audio\\";
+
+}
 
 audio_player::audio_player(buz::audio& audio_ref)
 	: m_audio(audio_ref)
 {
-	const std::string r = "audio\\";
 	m_audio_files[size_t(main_theme)] = r + "main_theme.wav";
 }
 
@@ -27,7 +33,7 @@ bool audio_player::play_sound(audio_file f)
 	return true;
 }
 
-std::string_view audio_player::get_audio_name(audio_file f)
+std::string_view audio_player::get_audio_name(audio_file f) const
 {
 	const auto index = static_cast<std::size_t>(f);
     
