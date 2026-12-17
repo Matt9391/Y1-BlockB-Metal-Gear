@@ -158,22 +158,6 @@ float guard_brain::get_hearing_radius() const{
 }
 
 
-//TODO: remove this unused function at some point
-void guard_brain::advance_if_arrived(const buz::vec3 guard_feet_pos, float dt)
-{
-	const buz::vec3 guard_to_point = game_math::flat_vector_to(guard_feet_pos, m_path[m_segment_index]);
-	m_stuck_time_elapsed_s += dt;
-	if (m_stuck_time_elapsed_s > m_stuck_time_s)
-	{
-		m_segment_index = (m_segment_index + 1) % m_path.size();
-		m_stuck_time_elapsed_s = 0.f;
-	}
-	if (buz::dot(guard_to_point, guard_to_point) < m_arrival_radius * m_arrival_radius) //DONE: remove the sqrt
-	{
-		m_segment_index = (m_segment_index + 1) % m_path.size();
-		set_state(guard_state::idle);
-	}
-}
 
 void guard_brain::update_patrolling(const buz::vec3& guard_feet_pos, float dt)
 {

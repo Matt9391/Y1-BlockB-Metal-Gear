@@ -37,7 +37,6 @@ public:
     /// @return buz::vec3 normalized direction
     buz::vec3 compute_direction(const buz::vec3 guard_feet_pos) const;
 
-    void advance_if_arrived(const buz::vec3 guard_feet_pos, float dt);
 
     guard_state get_state() const;  
 
